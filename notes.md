@@ -25,4 +25,6 @@ para buscar sobre :
 
 mandar descripcion general del trabajo , es decir el resumen , y el titulo.
 
+resumen : un parrafo mas menos ver lo que hacer .
+
 
