@@ -1,0 +1,69 @@
+// Plantilla de estilo para la memoria del TFG.
+// Define la portada, el formato general y los encabezados/pies de página.
+
+#let proyecto(
+  titulo: "",
+  autor: "",
+  tutor: "",
+  fecha: datetime.today().display("[day] de [month repr:long] de [year]"),
+  universidad: "Universidad  de Granada",
+  titulacion: "Doble Grado en Ingeniería Informática y Matemáticas",
+  body,
+) = {
+  set document(title: titulo, author: autor)
+
+  set page(
+    paper: "a4",
+    margin: (top: 3cm, bottom: 3cm, left: 3cm, right: 3cm),
+    numbering: "1",
+    number-align: center,
+  )
+
+  set text(
+    font: "New Computer Modern",
+    lang: "es",
+    size: 11pt,
+  )
+
+  set heading(numbering: "1.1")
+  set par(justify: true, leading: 0.65em)
+
+  show heading.where(level: 1): it => {
+    pagebreak(weak: true)
+    v(1em)
+    text(size: 20pt, weight: "bold", it)
+    v(1em)
+  }
+
+  // --- Portada ---
+  page(numbering: none)[
+    #align(center)[
+      #v(2cm)
+      #text(size: 14pt)[#universidad]
+
+      #text(size: 12pt)[#titulacion]
+      #v(3cm)
+      #text(size: 22pt, weight: "bold")[#titulo]
+      #v(2cm)
+      #text(size: 13pt)[
+        Trabajo de Fin de Grado
+
+        #autor
+      ]
+      #v(1fr)
+      #text(size: 11pt)[
+        Tutor: #tutor
+
+        #fecha
+      ]
+    ]
+  ]
+
+  // --- Índice ---
+  page(numbering: none)[
+    #outline(title: "Índice", indent: auto)
+  ]
+
+  counter(page).update(1)
+  body
+}

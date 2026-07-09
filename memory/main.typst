@@ -1,0 +1,17 @@
+#import "template.typst": proyecto
+
+#show: proyecto.with(
+  titulo: "Aprendizaje continuo en datasets médicos desbalanceados",
+  autor: "Pablo Linari Pérez",
+  tutor: "",
+)
+
+#include "capitulos/00-resumen.typst"
+#include "capitulos/01-introduccion.typst"
+#include "capitulos/02-estado-del-arte.typst"
+#include "capitulos/03-metodologia.typst"
+#include "capitulos/04-experimentos.typst"
+#include "capitulos/05-resultados.typst"
+#include "capitulos/06-conclusiones.typst"
+
+#bibliography("bibliografia.bib")
