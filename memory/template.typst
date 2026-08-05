@@ -1,23 +1,34 @@
 // Plantilla de estilo para la memoria del TFG.
-// Define la portada, el formato general y los encabezados/pies de página.
+// Replica el estilo y la estructura de la plantilla LaTeX oficial de la UGR
+// (Plantilla_TFG_latex/proyecto.tex): portada, resumen/abstract bilingüe,
+// autorización de depósito en biblioteca, informe de los directores,
+// agradecimientos, índice, capítulos con cabeceras estilo fancyhdr y
+// bibliografía.
 
 #let proyecto(
   titulo: "",
+  subtitulo: none,
   autor: "",
-  tutor: "",
-  fecha: datetime.today().display("[day] de [month repr:long] de [year]"),
-  universidad: "Universidad  de Granada",
+  tutor1: "[Nombre del tutor/a]",
+  tutor2: none,
+  dni: "[DNI]",
+  universidad: "Universidad de Granada",
   titulacion: "Doble Grado en Ingeniería Informática y Matemáticas",
+  facultad: "Escuela Técnica Superior de Ingenierías Informática y de Telecomunicación",
+  ubicacion: "Granada",
+  fecha: {
+    let meses = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+    let hoy = datetime.today()
+    str(hoy.day()) + " de " + meses.at(hoy.month() - 1) + " de " + str(hoy.year())
+  },
+  fecha_defensa: "[fecha de defensa]",
+  palabras_clave: (),
+  keywords: (),
+  resumen: [],
+  abstract: [],
   body,
 ) = {
   set document(title: titulo, author: autor)
-
-  set page(
-    paper: "a4",
-    margin: (top: 3cm, bottom: 3cm, left: 3cm, right: 3cm),
-    numbering: "1",
-    number-align: center,
-  )
 
   set text(
     font: "New Computer Modern",
@@ -28,41 +39,236 @@
   set heading(numbering: "1.1")
   set par(justify: true, leading: 0.65em)
 
-  show heading.where(level: 1): it => {
-    pagebreak(weak: true)
-    v(1em)
-    text(size: 20pt, weight: "bold", it)
-    v(1em)
+  // Bloques de código con fondo gris claro y marco, al estilo lstset
+  // (fondo gray97, marco Ltb) de la plantilla LaTeX.
+  show raw.where(block: true): it => block(
+    fill: rgb("#f7f7f7"),
+    stroke: 0.5pt + black,
+    inset: 8pt,
+    radius: 1pt,
+    width: 100%,
+    it,
+  )
+
+  let directores = if tutor2 != none [#tutor1 \ #tutor2] else [#tutor1]
+
+  // Entornos numerados tipo teorema / ejemplo / definición, como los
+  // \newtheorem de la plantilla LaTeX.
+  let contador-teorema = counter("teorema")
+  let teorema(cuerpo, nombre: none) = {
+    contador-teorema.step()
+    block(width: 100%, inset: (y: 6pt))[
+      *Teorema #context contador-teorema.display()#if nombre != none [ (#nombre)].* #cuerpo
+    ]
+  }
+  let contador-ejemplo = counter("ejemplo")
+  let ejemplo(cuerpo) = {
+    contador-ejemplo.step()
+    block(width: 100%, inset: (y: 6pt))[
+      *Ejemplo #context contador-ejemplo.display().* #cuerpo
+    ]
+  }
+  let contador-definicion = counter("definicion")
+  let definicion(cuerpo, nombre: none) = {
+    contador-definicion.step()
+    block(width: 100%, inset: (y: 6pt))[
+      *Definición #context contador-definicion.display()#if nombre != none [ (#nombre)].* #cuerpo
+    ]
   }
 
-  // --- Portada ---
-  page(numbering: none)[
-    #align(center)[
-      #v(2cm)
-      #text(size: 14pt)[#universidad]
+  // --- Cabecera y pie de página estilo fancyhdr ---
+  // Página impar: nombre del capítulo a la izquierda, número a la derecha.
+  // Página par: número a la izquierda, sección a la derecha.
+  // La primera página de cada capítulo usa estilo "plain" (sin cabecera,
+  // número centrado al pie), como el estilo por defecto de \chapter en
+  // la clase book de LaTeX.
+  let es-inicio-capitulo(loc) = query(heading.where(level: 1)).any(h => h.location().page() == loc.page())
 
-      #text(size: 12pt)[#titulacion]
-      #v(3cm)
-      #text(size: 22pt, weight: "bold")[#titulo]
-      #v(2cm)
-      #text(size: 13pt)[
-        Trabajo de Fin de Grado
+  let cabecera-cuerpo = context {
+    if not es-inicio-capitulo(here()) {
+      let pagina = counter(page).get().first()
+      let capitulos = query(selector(heading.where(level: 1)).before(here()))
+      let secciones = query(selector(heading.where(level: 2)).before(here()))
+      let capitulo = if capitulos.len() > 0 { capitulos.last().body } else { [] }
+      let seccion = if secciones.len() > 0 { secciones.last().body } else { [] }
+      set text(size: 9pt)
+      if calc.odd(pagina) {
+        grid(
+          columns: (1fr, auto),
+          align(left)[#capitulo], align(right)[*#pagina*],
+        )
+      } else {
+        grid(
+          columns: (auto, 1fr),
+          align(left)[*#pagina*], align(right)[#seccion],
+        )
+      }
+      v(-0.4em)
+      line(length: 100%, stroke: 0.4pt)
+    }
+  }
 
-        #autor
-      ]
-      #v(1fr)
-      #text(size: 11pt)[
-        Tutor: #tutor
+  let pie-cuerpo = context {
+    if es-inicio-capitulo(here()) {
+      set text(size: 9pt)
+      align(center)[#counter(page).get().first()]
+    }
+  }
 
-        #fecha
-      ]
-    ]
+  set page(
+    paper: "a4",
+    margin: (top: 3.5cm, bottom: 3cm, left: 3cm, right: 3cm),
+    numbering: none,
+    header: cabecera-cuerpo,
+    footer: pie-cuerpo,
+  )
+
+  // ================= PORTADA =================
+  page(numbering: none, header: none)[
+    #set align(center)
+    #image("imagenes/logo_ugr.jpg", width: 85%)
+    #v(1.2cm)
+
+    #text(size: 16pt)[TRABAJO FIN DE GRADO] \
+    #text(size: 12pt)[#upper(titulacion)]
+    #v(1cm)
+
+    #text(size: 24pt, weight: "bold")[#titulo]
+    #v(-0.3em)
+    #line(length: 100%, stroke: 1.2pt)
+    #v(0.3em)
+    #if subtitulo != none {
+      text(size: 13pt, weight: "bold")[#subtitulo]
+    }
+
+    #v(2cm)
+
+    *Autor* \
+    #autor
+    #v(0.8em)
+    *Director#if tutor2 != none [es]* \
+    #directores
+
+    #v(1.5cm)
+    #image("imagenes/etsiit_logo.png", width: 32%)
+    #v(0.2cm)
+    #text(size: 11pt)[#facultad] \
+    #v(0.3fr)
+    #text(size: 11pt)[#ubicacion, #fecha]
   ]
 
-  // --- Índice ---
-  page(numbering: none)[
+  // ================= RESUMEN / ABSTRACT =================
+  page(numbering: none, header: none)[
+    #set align(center)
+    #text(size: 13pt, weight: "bold")[
+      #titulo#if subtitulo != none [: #subtitulo]
+    ]
+
+    #autor
+    #v(0.7cm)
+    #set align(left)
+    *Palabras clave*: #palabras_clave.join(", ")
+
+    #v(0.7cm)
+    *Resumen*
+
+    #resumen
+  ]
+  pagebreak()
+  page(numbering: none, header: none)[
+    #set align(center)
+    #text(size: 13pt, weight: "bold")[
+      #titulo#if subtitulo != none [: #subtitulo]
+    ]
+
+    #autor
+    #v(0.7cm)
+    #set align(left)
+    *Keywords*: #keywords.join(", ")
+
+    #v(0.7cm)
+    *Abstract*
+
+    #abstract
+  ]
+
+  // ================= AUTORIZACIÓN DE DEPÓSITO EN BIBLIOTECA =================
+  page(numbering: none, header: none)[
+    #line(length: 100%, stroke: 1.5pt)
+    #v(1cm)
+
+    Yo, *#autor*, alumno de la titulación #titulacion de la
+    *#facultad de la Universidad de Granada*, con DNI #dni, autorizo la
+    ubicación de la siguiente copia de mi Trabajo Fin de Grado en la
+    biblioteca del centro para que pueda ser consultada por las personas
+    que lo deseen.
+
+    #v(4cm)
+
+    Fdo: #autor
+
+    #v(1.5cm)
+    #align(right)[#ubicacion, a #fecha_defensa.]
+  ]
+
+  // ================= INFORME DE LOS DIRECTORES =================
+  page(numbering: none, header: none)[
+    #line(length: 100%, stroke: 1.5pt)
+    #v(1cm)
+
+    D. *#tutor1*, profesor#if tutor2 != none [es] del área de [área] del
+    departamento de [departamento] de la Universidad de Granada.
+    #if tutor2 != none [
+      #v(0.4em)
+      D. *#tutor2*, profesor#if tutor2 != none [es] del área de [área] del
+      departamento de [departamento] de la Universidad de Granada.
+    ]
+
+    #v(0.5cm)
+    *Informa#if tutor2 != none [n]:*
+
+    #v(0.4em)
+    Que el presente trabajo, titulado _*#titulo#if subtitulo != none [, #subtitulo]*_,
+    ha sido realizado bajo su supervisión por *#autor*, y autoriza#if tutor2 != none [n]
+    la defensa de dicho trabajo ante el tribunal que corresponda.
+
+    #v(0.4em)
+    Y para que conste, expide#if tutor2 != none [n] y firma#if tutor2 != none [n]
+    el presente informe en #ubicacion a #fecha_defensa.
+
+    #v(0.7cm)
+    *Director#if tutor2 != none [es]:*
+
+    #v(3cm)
+    #directores
+  ]
+
+  // ================= AGRADECIMIENTOS =================
+  page(numbering: none, header: none)[
+    #text(size: 20pt, weight: "bold")[Agradecimientos]
+    #v(1cm)
+
+    // TODO: escribir agradecimientos.
+  ]
+
+  // ================= ÍNDICE =================
+  page(numbering: none, header: none)[
     #outline(title: "Índice", indent: auto)
   ]
+
+  // Estilo de capítulo: "CAPÍTULO N" seguido del título, como el estilo
+  // por defecto de la clase book de LaTeX (fncychap desactivado). Se
+  // aplica solo al cuerpo, no a las páginas preliminares.
+  show heading.where(level: 1): it => {
+    pagebreak(weak: true)
+    v(2em)
+    if it.numbering != none {
+      text(size: 14pt, tracking: 2pt)[CAPÍTULO #context counter(heading).display()]
+      v(0.3em)
+    }
+    text(size: 26pt, weight: "bold", it.body)
+    v(1.5em)
+  }
 
   counter(page).update(1)
   body

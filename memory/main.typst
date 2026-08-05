@@ -2,11 +2,21 @@
 
 #show: proyecto.with(
   titulo: "Aprendizaje continuo en datasets médicos desbalanceados",
+  subtitulo: none,
   autor: "Pablo Linari Pérez",
-  tutor: "",
+  tutor1: "[Nombre del tutor/a 1]",
+  tutor2: "[Nombre del tutor/a 2]",
+  dni: "[DNI]",
+  palabras_clave: ("aprendizaje continuo", "datasets desbalanceados", "imágenes médicas"),
+  keywords: ("continual learning", "imbalanced datasets", "medical imaging"),
+  resumen: [
+    // TODO: resumen del TFG (contexto, objetivos, metodología, resultados).
+  ],
+  abstract: [
+    // TODO: abstract of the thesis in English.
+  ],
 )
 
-#include "capitulos/00-resumen.typst"
 #include "capitulos/01-introduccion.typst"
 #include "capitulos/02-estado-del-arte.typst"
 #include "capitulos/03-metodologia.typst"

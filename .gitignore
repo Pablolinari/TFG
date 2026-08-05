@@ -1,0 +1,20 @@
+# Datos (datasets, pesos, resultados pesados) - no se suben a git
+data/
+**/data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Typst / LaTeX build artifacts
+*.aux
+*.log
+
+# OS
+.DS_Store
