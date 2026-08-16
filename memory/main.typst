@@ -24,4 +24,4 @@
 #include "capitulos/05-resultados.typst"
 #include "capitulos/06-conclusiones.typst"
 
-#bibliography("bibliografia.bib")
+#bibliography("biblio.bib",style: "apa")
