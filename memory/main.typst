@@ -10,7 +10,45 @@
   palabras_clave: ("aprendizaje continuo", "datasets desbalanceados", "imágenes médicas"),
   keywords: ("continual learning", "imbalanced datasets", "medical imaging"),
   resumen: [
-    // TODO: resumen del TFG (contexto, objetivos, metodología, resultados).
+    Este trabajo aborda el desarrollo de un sistema de aprendizaje automático
+    continuo aplicado a la clasificación de imágenes médicas en entornos
+    dinámicos y realistas. El núcleo del proyecto consiste en estudiar cómo
+    se comportan los modelos predictivos cuando los datos no se conocen de
+    antemano, sino que se reciben de forma secuencial a lo largo del tiempo,
+    enfrentándose a cambios constantes tanto en el volumen de muestras como
+    en la aparición de nuevas patologías (clases). Para gestionar este
+    escenario, se investiga la robustez del sistema frente al desbalance de
+    datos y se diseñan métricas para evaluar la similitud entre las
+    distintas clases médicas. Asimismo, el sistema busca ser eficiente en la
+    gestión de la información, identificando de manera autónoma escenarios
+    de escasez o redundancia de datos. Finalmente, el estudio incorpora
+    herramientas de interpretabilidad con el objetivo de auditar el
+    comportamiento del modelo, permitiendo visualizar y justificar las
+    regiones de las imágenes en las que se apoya el algoritmo para
+    fundamentar sus decisiones.
+
+    Como bancos de pruebas se emplean tres conjuntos de datos de imagen
+    médica correspondientes a dominios y patologías distintas: *HAM10000*,
+    para el diagnóstico de lesiones dermatológicas a partir de imágenes de
+    piel; *ODIR-5K*, para la clasificación de patologías oculares; y *NIH
+    ChestX-ray14*, para la detección de patologías pulmonares en
+    radiografías de tórax.
+
+    El marco matemático de este trabajo se fundamenta en los principios del
+    Machine Learning y el Deep Learning, abordados desde una perspectiva de
+    optimización y modelado probabilístico para el tratamiento y
+    reconocimiento de imágenes. También se centra en las técnicas de
+    aprendizaje continuo (Continual Learning), donde se utilizarán
+    herramientas como la Matriz de Información de Fisher para aproximar la
+    curvatura del espacio de parámetros y regularizar la función de
+    pérdida, mitigando así el olvido catastrófico al proteger los pesos
+    críticos del modelo. Para gestionar la naturaleza dinámica y
+    desbalanceada del conjunto de datos médicos, el estudio profundiza en
+    la geometría de los espacios latentes mediante el desarrollo y
+    aplicación de métodos formales para medir distancias y similitudes
+    entre clases, lo que permite cuantificar analíticamente la separación
+    interclase y evaluar la capacidad del modelo para estructurar
+    representaciones robustas y diferenciables a lo largo del tiempo.
   ],
   abstract: [
     // TODO: abstract of the thesis in English.
