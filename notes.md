@@ -27,4 +27,8 @@ mandar descripcion general del trabajo , es decir el resumen , y el titulo.
 
 resumen : un parrafo mas menos ver lo que hacer .
 
+### Bibliografía recomendada por ahora 
+
+- Lifelong Machine Learning , Zhiyuan chen , bing liu
+- 
 
