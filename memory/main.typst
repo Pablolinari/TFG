@@ -1,7 +1,7 @@
 #import "template.typst": proyecto
 
 #show: proyecto.with(
-  titulo: "Aprendizaje continuo en datasets médicos desbalanceados",
+  titulo: "Estudio de aprendizaje automático continuo para conjuntos de datos de imágenes médicas desbalanceadas.",
   subtitulo: none,
   autor: "Pablo Linari Pérez",
   tutor1: "[Nombre del tutor/a 1]",
