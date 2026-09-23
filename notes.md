@@ -32,3 +32,17 @@ resumen : un parrafo mas menos ver lo que hacer .
 - Lifelong Machine Learning , Zhiyuan chen , bing liu
 - 
 
+
+
+### PrimeraReunion Miercoles 23 de septiembre 
+
+
+
+
+
+
+
+
+
+
+
