@@ -1,0 +1,10 @@
+// Introducción al trabajo
+
+
+El objetivo principal del trabajo es comparar el rendimiento de modelos 
+de redes neuronales, usando herramientas matemáticas y estudiando 
+cuales son los mejores metodos para clasificar que clases se pueden usar con entrenamiento continuo 
+y cuales son las mejores para reentrenar, 
+
+En la parte matemática se debe de valorar el Geometric deep learning , las distribuciones de probabilidad , las distancias inter clase usadas 
+para ver la relacion entre clases y como se puede optimizar su selección.

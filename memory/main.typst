@@ -4,8 +4,7 @@
   titulo: "Estudio de aprendizaje automático continuo para conjuntos de datos de imágenes médicas desbalanceadas.",
   subtitulo: none,
   autor: "Pablo Linari Pérez",
-  tutor1: "[Nombre del tutor/a 1]",
-  tutor2: "[Nombre del tutor/a 2]",
+  tutor1: "tutor",
   dni: "[DNI]",
   palabras_clave: ("aprendizaje continuo", "datasets desbalanceados", "imágenes médicas"),
   keywords: ("continual learning", "imbalanced datasets", "medical imaging"),
@@ -55,11 +54,19 @@
   ],
 )
 
-#include "capitulos/01-introduccion.typst"
-#include "capitulos/02-estado-del-arte.typst"
-#include "capitulos/03-metodologia.typst"
-#include "capitulos/04-experimentos.typst"
-#include "capitulos/05-resultados.typst"
-#include "capitulos/06-conclusiones.typst"
+#include "capitulos/01-Introduccion.typst"
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #bibliography("biblio.bib",style: "apa")
