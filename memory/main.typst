@@ -5,9 +5,9 @@
   subtitulo: none,
   autor: "Pablo Linari Pérez",
   tutor1: "tutor",
-  dni: "[DNI]",
+  dni: "75571079W",
   palabras_clave: ("aprendizaje continuo", "datasets desbalanceados", "imágenes médicas"),
-  keywords: ("continual learning", "imbalanced datasets", "medical imaging"),
+  keywords: ("continual learning", "imbalanced datasets", "medical imaging", "incremental learning"),
   resumen: [
     Este trabajo aborda el desarrollo de un sistema de aprendizaje automático
     continuo aplicado a la clasificación de imágenes médicas en entornos
@@ -55,14 +55,6 @@
 )
 
 #include "capitulos/01-Introduccion.typst"
-
-
-
-
-
-
-
-
 
 
 

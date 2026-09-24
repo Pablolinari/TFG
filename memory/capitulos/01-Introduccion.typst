@@ -8,3 +8,9 @@ y cuales son las mejores para reentrenar,
 
 En la parte matemática se debe de valorar el Geometric deep learning , las distribuciones de probabilidad , las distancias inter clase usadas 
 para ver la relacion entre clases y como se puede optimizar su selección.
+#let datos = csv("datos.csv")
+
+#table(
+  columns: datos.first().len(), // Detecta automáticamente el número de columnas
+  ..datos.flatten()            // Desestructura todas las filas e inserta los datos
+)
