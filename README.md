@@ -1,8 +1,8 @@
 # TFG sobre aprendizaje continuo 
 
-# Cosas que hacer : 
+## Cosas que hacer : 
 
-## Informática
+### Informática
 
 - Explorar datasets
 - Seleccionar datasets 
@@ -14,7 +14,7 @@
 - Hacer pruebas y comparar con aprendizaje continuo
 - Hacer Memoria
 
-## Matemáticas 
+### Matemáticas 
 
 - Geometrical deep learning 
 - Distribución de probabilidad
