@@ -1,5 +1,7 @@
 # TFG sobre aprendizaje continuo en datasets de mágenes médicas desbalanceados
-
+## posibles datasets: 
+- Lesiones de piel HAMMM10000 :https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/DBW86T 
+- Enfermedades ojos ODIR5K : https://www.kaggle.com/datasets/andrewmvd/ocular-disease-recognition-odir5k
 ## Cosas que hacer : 
 
 ### Informática

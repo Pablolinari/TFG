@@ -1,7 +1,7 @@
 # Datos (datasets, pesos, resultados pesados) - no se suben a git
 data/
 **/data/
-codigo/src/data/
+./codigo/data
 
 # Python
 __pycache__/
