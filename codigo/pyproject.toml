@@ -25,3 +25,8 @@ venvPath = "."
 venv = ".venv"
 typeCheckingMode = "standard"
 exclude = ["data", "results", ".venv"]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+]
