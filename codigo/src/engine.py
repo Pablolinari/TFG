@@ -5,3 +5,4 @@ las métricas (accuracy balanceada, olvido, etc.), incluida la lógica de la
 estrategia de aprendizaje continuo. No crea datos ni modelos: los recibe como
 argumentos desde `train.py`.
 """
+## empezar
