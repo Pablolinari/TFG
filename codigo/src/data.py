@@ -68,12 +68,26 @@ class HammImageDataset(Dataset):
     ##    como funciones que reciben embeddings y etiquetas, no el dataset
     ##  - el split train/val/test: va en el script de split, y hay que hacerlo
     ##    por lesion_id y no por imagen para que no haya fuga entre particiones
-    def classes(self):
-        classes = self.img_labels[1].count();
-        return classes
-    def class_to_idx(self):
-        if self.target_transform:
-            return self.target_transform(self.classes())
-        else:
-            return None
+
+    ##  - class_counts(): numero de muestras por clase, para medir el desbalanceo
+    def class_counts(self):     
+        return 0
+        
+    ##  - class_weights(): pesos inversos a la frecuencia de cada clase, para
+##    CrossEntropyLoss(weight=...) o para el WeightedRandomSampler
+    def class_weights(self):
+        return 0
+        
+    ##  - indices_de_clases(clases): indices de las muestras que pertenecen a
+    ##    las clases dadas; junto con torch.utils.data.Subset sirve para montar
+    ##    las tareas del escenario continuo
+    def indx_of_classes(self,clases):
+        return 0
+    ##  - get_metadata(index): devuelve la fila completa del csv (edad, sexo,
+    ##    localizacion, lesion_id), para interpretabilidad y analisis de errores
+    def get_metadata(self,index):
+        return 0
+    ##  - __repr__(): que print(dataset) muestre tamaño y reparto por clases
+    ##def __repr__(self): 
+        ##retrun 0
 
