@@ -29,4 +29,9 @@ exclude = ["data", "results", ".venv"]
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
+    "pytest>=9.1.1",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
