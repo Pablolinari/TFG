@@ -23,6 +23,7 @@ class HammImageDataset(Dataset):
         self.target_transform = target_transform
 
     def __len__(self):
+
         return len(self.img_labels)
 
     def __getitem__(self, index):
