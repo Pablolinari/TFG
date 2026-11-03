@@ -33,7 +33,7 @@ def test_len(ds):
 
 
 def test_clases(ds):
-    assert ds.clasees == CLASES
+    assert ds.classes == CLASES
 
 
 def test_getitem_imagen(ds):
@@ -45,7 +45,8 @@ def test_getitem_imagen(ds):
 
 def test_getitem_etiqueta(ds):
     _, label = ds[0]
-    assert label in CLASES
+    assert isinstance(label, int)
+    assert ds.classes[label] == ds.get_metadata(0)["dx"]
 
 
 def test_ultimo_indice(ds):
@@ -81,4 +82,26 @@ def test_dataloader():
     ds = HammImageDataset(CSV, IMG_DIR, transform=tf)
     imgs, labels = next(iter(DataLoader(ds, batch_size=4)))
     assert imgs.shape == (4, 3, 224, 224)
-    assert len(labels) == 4
+    assert labels.shape == (4,)
+    assert labels.dtype == torch.int64
+
+
+def test_class_weights(ds):
+    w = ds.class_weights()
+    assert w.shape == (len(CLASES),)
+    nv, df = CLASES.index("nv"), CLASES.index("df")
+    assert w[df] > w[nv]
+    # suma ponderada por frecuencia = n_total -> media de pesos por muestra = 1
+    assert torch.isclose(ds.sample_weights().mean(), torch.tensor(1.0))
+
+
+def test_index_of_classes(ds):
+    idx = ds.index_of_classes(["df", "vasc"])
+    counts = ds.class_counts()
+    assert len(idx) == counts["df"] + counts["vasc"]
+    assert all(ds.get_metadata(i)["dx"] in ("df", "vasc") for i in idx)
+
+
+def test_repr(ds):
+    r = repr(ds)
+    assert "n=10015" in r and "nv=6705" in r

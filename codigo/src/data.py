@@ -7,13 +7,19 @@ entre clases (muestreo, pesos por clase).
 """
 
 import os
+
 import pandas as pd
 import torch
 from torch.utils.data import Dataset
-from torchvision.io import decode_image
+from torchvision.io import ImageReadMode, decode_image
 
 
 class HammImageDataset(Dataset):
+    """Dataset HAM10000: devuelve (imagen uint8 [3, H, W], índice de clase)."""
+
+    IMAGE_COL = "image_id"
+    LABEL_COL = "dx"
+
     def __init__(
         self, metadata_file, img_dir, transform=None, target_transform=None
     ) -> None:
@@ -21,17 +27,17 @@ class HammImageDataset(Dataset):
         self.img_dir = img_dir
         self.transform = transform
         self.target_transform = target_transform
-        self.clasees = sorted(self.img_labels["dx"].unique())
+        self.classes = sorted(self.img_labels[self.LABEL_COL].unique())
+        self.class_to_idx = {c: i for i, c in enumerate(self.classes)}
 
     def __len__(self):
-
         return len(self.img_labels)
 
     def __getitem__(self, index):
-        img_path = os.path.join(self.img_dir, self.img_labels.iloc[index, 1] + ".jpg")
-        ## cambiar dependiendo del csv
-        image = decode_image(img_path)
-        label = self.img_labels.iloc[index, 2]  ## cambiar numeros dependiendo del csv
+        fila = self.img_labels.iloc[index]
+        img_path = os.path.join(self.img_dir, fila[self.IMAGE_COL] + ".jpg")
+        image = decode_image(img_path, mode=ImageReadMode.RGB)
+        label = self.class_to_idx[fila[self.LABEL_COL]]
 
         if self.transform:
             image = self.transform(image)
@@ -40,27 +46,38 @@ class HammImageDataset(Dataset):
 
         return image, label
 
-    ##  - class_counts(): numero de muestras por clase, para medir el desbalanceo
     def class_counts(self):
-        return self.img_labels['dx'].value_counts()
+        """Número de muestras por clase, para medir el desbalanceo."""
+        return self.img_labels[self.LABEL_COL].value_counts()
 
-    ##  - class_weights(): pesos inversos a la frecuencia de cada clase, para
-    ##    CrossEntropyLoss(weight=...) o para el WeightedRandomSampler
     def class_weights(self):
+        """Pesos inversos a la frecuencia de cada clase, en el orden de
+        `self.classes`: n_total / (n_clases * n_c). Sirve para
+        CrossEntropyLoss(weight=...)."""
+        counts = self.class_counts().reindex(self.classes).to_numpy()
+        w = len(self) / (len(self.classes) * counts)
+        return torch.tensor(w, dtype=torch.float32)
 
-        return 0
+    def sample_weights(self):
+        """Peso de cada muestra (el de su clase), para WeightedRandomSampler."""
+        idx = self.img_labels[self.LABEL_COL].map(self.class_to_idx).to_numpy()
+        return self.class_weights()[torch.from_numpy(idx)]
 
-    ##  - indices_de_clases(clases): indices de las muestras que pertenecen a
-    ##    las clases dadas; junto con torch.utils.data.Subset sirve para montar
-    ##    las tareas del escenario continuo
     def index_of_classes(self, clases):
-        return 0
+        """Índices posicionales de las muestras cuyas clases están en `clases`;
+        con torch.utils.data.Subset sirve para montar las tareas del
+        escenario continuo."""
+        mask = self.img_labels[self.LABEL_COL].isin(clases).to_numpy()
+        return mask.nonzero()[0].tolist()
 
-    ##  - get_metadata(index): devuelve la fila completa del csv (edad, sexo,
-    ##    localizacion, lesion_id), para interpretabilidad y analisis de errores
     def get_metadata(self, index):
+        """Fila completa del csv (edad, sexo, localización, lesion_id), para
+        interpretabilidad y análisis de errores."""
         return self.img_labels.iloc[index]
 
-    ##  - __repr__(): que print(dataset) muestre tamaño y reparto por clases
-    ##def __repr__(self):
-    ##retrun 0
+    def __repr__(self):
+        reparto = ", ".join(f"{c}={n}" for c, n in self.class_counts().items())
+        return (
+            f"{type(self).__name__}(n={len(self)}, "
+            f"clases={len(self.classes)}: {reparto})"
+        )
