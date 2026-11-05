@@ -11,7 +11,7 @@ import torch
 from torch.utils.data import DataLoader
 from torchvision.transforms import v2
 
-from data import HammImageDataset
+from data import HammImageDataset, get_transforms
 
 ROOT = Path(__file__).parents[1] / "data" / "HAM10000"
 CSV = ROOT / "HAM10000_metadata.csv"
@@ -105,3 +105,12 @@ def test_index_of_classes(ds):
 def test_repr(ds):
     r = repr(ds)
     assert "n=10015" in r and "nv=6705" in r
+
+
+@pytest.mark.parametrize("train", [True, False])
+def test_get_transforms(train):
+    ds = HammImageDataset(CSV, IMG_DIR, transform=get_transforms(train))
+    img, _ = ds[0]
+    assert img.shape == (3, 224, 224)
+    assert img.dtype == torch.float32
+    assert img.min() < 0  # normalizada con media/std de ImageNet, no en [0, 1]

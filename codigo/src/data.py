@@ -12,6 +12,40 @@ import pandas as pd
 import torch
 from torch.utils.data import Dataset
 from torchvision.io import ImageReadMode, decode_image
+from torchvision.transforms import v2
+
+# Media y desviación típica de ImageNet (por canal RGB): los modelos
+# preentrenados de torchvision esperan las imágenes normalizadas con ellas.
+IMAGENET_MEAN = [0.485, 0.456, 0.406]
+IMAGENET_STD = [0.229, 0.224, 0.225]
+
+
+def get_transforms(train: bool, img_size: int = 224) -> v2.Compose:
+    """Transformaciones para un backbone preentrenado en ImageNet.
+
+    Reciben la imagen uint8 [3, H, W] que devuelve `HammImageDataset` y
+    producen un tensor float32 [3, img_size, img_size] normalizado.
+    - train=True: aumento de datos (recorte aleatorio, volteos y rotaciones;
+      las lesiones de piel no tienen orientación privilegiada).
+    - train=False: redimensionado y recorte central deterministas.
+    """
+    if train:
+        geom = [
+            v2.RandomResizedCrop(img_size, scale=(0.8, 1.0)),
+            v2.RandomHorizontalFlip(),
+            v2.RandomVerticalFlip(),
+            v2.RandomRotation(90),
+        ]
+    else:
+        geom = [v2.Resize(int(img_size * 256 / 224)), v2.CenterCrop(img_size)]
+
+    return v2.Compose(
+        [
+            *geom,
+            v2.ToDtype(torch.float32, scale=True),
+            v2.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+        ]
+    )
 
 
 class HammImageDataset(Dataset):
