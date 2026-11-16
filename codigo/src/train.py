@@ -74,7 +74,7 @@ def main() -> dict:
         train_ds, BATCH_SIZE, shuffle=True, num_workers=4, pin_memory=True
     )
     test_loader = DataLoader(test_ds, BATCH_SIZE, num_workers=4, pin_memory=True)
-    
+
     model = build_resnet18(num_classes=len(train_full.classes)).to(DEVICE)
     # Pérdida ponderada por clase para compensar el desbalanceo
     criterion = nn.CrossEntropyLoss(weight=train_full.class_weights().to(DEVICE))
@@ -107,6 +107,19 @@ def main() -> dict:
     )
     print(report)
 
+    CKPT_DIR = Path(__file__).parents[1] / "checkpoints"
+    CKPT_DIR.mkdir(exist_ok=True)
+    ckpt_path = CKPT_DIR / f"{MODEL_NAME}_seed{SEED}.pt"
+    torch.save(
+        {
+            "state_dict": model.state_dict(),
+            "model_name": MODEL_NAME,
+            "classes": list(train_full.classes),
+            "idx_test": idx_test.tolist(),  # el split exacto, para no depender de recalcularlo
+            "csv": str(CSV),
+        },
+        ckpt_path,
+    )
     return {
         "device": DEVICE,
         "n_train": len(train_ds),
@@ -123,6 +136,7 @@ def main() -> dict:
             output_dict=True,
         ),
         "classification_report_text": report,
+        "checkpoint":str(ckpt_path),
     }
 
 
