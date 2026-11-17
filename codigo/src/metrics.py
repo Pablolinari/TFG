@@ -26,6 +26,9 @@ def extract_embeddings(model,loader,device):
         labels.append(y)
     model.fc=fc
     return torch.cat(feats).numpy(),torch.cat(labels).numpy()
+
+
+
 ## clacular estadisticas de cada clase
 ## covarianza , media y numero de muestras 
 ## veo cada embeding como un punto en un espacio de 512 dimensiones ???

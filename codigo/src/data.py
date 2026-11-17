@@ -115,3 +115,6 @@ class HammImageDataset(Dataset):
             f"{type(self).__name__}(n={len(self)}, "
             f"clases={len(self.classes)}: {reparto})"
         )
+
+
+
