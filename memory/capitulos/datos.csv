@@ -1,6 +1,0 @@
-Muestra,Tratamiento,Temperatura (C),Resultado,Aprobado
-M-01,Control,21.5,0.84,Sí
-M-02,Tratamiento A,22.0,0.91,Sí
-M-03,Tratamiento A,21.8,0.89,Sí
-M-04,Tratamiento B,23.1,0.62,No
-M-05,Tratamiento B,22.5,0.75,Sí
