@@ -15,7 +15,6 @@ from torchvision.io import ImageReadMode, decode_image
 from torchvision.transforms import v2
 
 
-
 def get_transforms(train: bool,imagenet_mean,imagenet_std, img_size: int = 224) -> v2.Compose:
     """Transformaciones para un backbone preentrenado en ImageNet.
 
