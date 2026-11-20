@@ -14,8 +14,13 @@ from torch.utils.data import Dataset
 from torchvision.io import ImageReadMode, decode_image
 from torchvision.transforms import v2
 
+# Media y desviación típica por canal (RGB) de ImageNet, con píxeles en [0, 1].
+# Son las que usaron los backbones preentrenados de torchvision.
+IMAGENET_MEAN = [0.485, 0.456, 0.406]
+IMAGENET_STD = [0.229, 0.224, 0.225]
 
-def get_transforms(train: bool,imagenet_mean,imagenet_std, img_size: int = 224) -> v2.Compose:
+
+def get_transforms(train: bool, img_size: int = 224) -> v2.Compose:
     """Transformaciones para un backbone preentrenado en ImageNet.
 
     Reciben la imagen uint8 [3, H, W] que devuelve `MedImageDataset` y
@@ -38,12 +43,12 @@ def get_transforms(train: bool,imagenet_mean,imagenet_std, img_size: int = 224) 
         [
             *geom,
             v2.ToDtype(torch.float32, scale=True),
-            v2.Normalize(imagenet_mean, imagenet_std),
+            v2.Normalize(IMAGENET_MEAN, IMAGENET_STD),
         ]
     )
 
 
-def get_transforms_odir(train: bool,imagenet_mean,imagenet_std, img_size: int = 224) -> v2.Compose:
+def get_transforms_odir(train: bool, img_size: int = 224) -> v2.Compose:
     """Transformaciones para fondo de ojo (ODIR) con backbone de ImageNet.
 
     Supone imágenes ya preprocesadas (retina recortada y cuadrada), así que
@@ -80,16 +85,20 @@ class MedImageDataset(Dataset):
     LABEL_COL = 2  ## columna del csv donde debe estar el label
 
     def __init__(
-        self, metadata_file, img_dir, transform=None, target_transform=None
+        self, metadata_file, img_dir, transform=None, target_transform=None, classes=None
     ) -> None:
         super().__init__()
         self.img_labels = pd.read_csv(metadata_file)
         self.img_dir = img_dir
         self.transform = transform
         self.target_transform = target_transform
-        self.classes = sorted(
-            self.img_labels[self.img_labels.columns[self.LABEL_COL]].unique()
-        )
+        ## si no se pasan las clases se sacan del csv; para val y test hay que
+        ## pasar las de train para que los indices coincidan
+        if classes is None:
+            classes = sorted(
+                self.img_labels[self.img_labels.columns[self.LABEL_COL]].unique()
+            )
+        self.classes = list(classes)
         self.class_to_idx = {c: i for i, c in enumerate(self.classes)}
 
     def __len__(self):
