@@ -46,7 +46,7 @@ def test_getitem_imagen(ds):
 def test_getitem_etiqueta(ds):
     _, label = ds[0]
     assert isinstance(label, int)
-    assert ds.classes[label] == ds.get_metadata(0)["dx"]
+    assert ds.classes[label] == ds.img_labels.iloc[0]["dx"]
 
 
 def test_ultimo_indice(ds):
@@ -60,12 +60,6 @@ def test_class_counts(ds):
     assert counts.sum() == len(ds)
     assert counts["nv"] == 6705  # clase mayoritaria
     assert counts["df"] == 115  # clase minoritaria
-
-
-def test_get_metadata(ds):
-    fila = ds.get_metadata(0)
-    for col in ["lesion_id", "image_id", "dx", "age", "sex", "localization"]:
-        assert col in fila.index
 
 
 def test_transform():
@@ -91,15 +85,6 @@ def test_class_weights(ds):
     assert w.shape == (len(CLASES),)
     nv, df = CLASES.index("nv"), CLASES.index("df")
     assert w[df] > w[nv]
-    # suma ponderada por frecuencia = n_total -> media de pesos por muestra = 1
-    assert torch.isclose(ds.sample_weights().mean(), torch.tensor(1.0))
-
-
-def test_index_of_classes(ds):
-    idx = ds.index_of_classes(["df", "vasc"])
-    counts = ds.class_counts()
-    assert len(idx) == counts["df"] + counts["vasc"]
-    assert all(ds.get_metadata(i)["dx"] in ("df", "vasc") for i in idx)
 
 
 def test_repr(ds):

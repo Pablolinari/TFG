@@ -1,14 +1,4 @@
-"""Comprobaciones de los splits train/test.
-
-Para cada dataset:
-  - Histograma con la distribución de clases del CSV original, train y test.
-  - Ids repetidos: dentro de cada CSV y compartidos entre train y test
-    (fuga de pacientes/lesiones entre splits).
-  - Ids sueltos: los del original que no han caído en ningún split, y los de
-    los splits que no aparecen en el original.
-
-Uso (desde codigo/):  uv run src/pruebas.py
-"""
+""
 
 from pathlib import Path
 

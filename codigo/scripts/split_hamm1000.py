@@ -1,15 +1,4 @@
-"""Crea un subconjunto ligero (2-3k imágenes) y desbalanceado de HAM10000.
-
-- Una imagen por lesión (evita fuga de datos al particionar después).
-- Cuotas por clase proporcionales a la distribución original, con un
-  mínimo garantizado para que las clases minoritarias sean evaluables.
-- No copia imágenes ni hace particiones: genera metadata{n_total}.csv con la
-  misma estructura que HAM10000_metadata.csv, apuntando a las imágenes originales.
-
-Uso:
-    uv run scripts/split_hamm1000.py --n-total 3000
-"""
-
+"""Creo particion del hamm10000"""
 import argparse
 from pathlib import Path
 

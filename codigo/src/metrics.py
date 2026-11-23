@@ -81,25 +81,22 @@ def main():
     DATA = ROOT / "data" / "HAM10000"
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    # 1. Modelo y split de test exacto del entrenamiento
     model, classes, idx_test = load_model(CKPT, device)
 
-    # 2. Datos de test (transform de evaluación, sin aumento de datos)
     ds = HammImageDataset(DATA / "metadata3000.csv", DATA / "raw",
                           transform=get_transforms(train=False))
     assert ds.classes == classes, "las clases del csv no coinciden con las del checkpoint"
     loader = DataLoader(Subset(ds, idx_test), batch_size=64, num_workers=4)
 
-    # 3. Embeddings -> estadísticas por clase -> matriz de distancias
     feats, labels = extract_embeddings(model, loader, device)
-    print("embeddings:", feats.shape)                  # (N, 512)
+    print("embeddings:", feats.shape)                 
 
     mean, cov, n = class_stats(feats, labels, len(classes))
-    print("mean:", mean.shape, "cov:", cov.shape)      # (C, 10), (C, 10, 10)
+    print("mean:", mean.shape, "cov:", cov.shape)      
     print("muestras por clase:", dict(zip(classes, n)))
 
     D = distance_matrix(mean, cov, euclidean_distance)
-    D = D + D.T                                        # completar la parte simétrica
+    D = D + D.T # completar la parte simétrica
 
     np.set_printoptions(precision=2, suppress=True)
     print(classes)
