@@ -19,3 +19,6 @@ venv/
 
 # OS
 .DS_Store
+
+# Checkpoints de los entrenamientos (pesados)
+*.pt
