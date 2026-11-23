@@ -70,7 +70,7 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 ROOT = Path(__file__).parents[1]
 DATA_DIR = ROOT / "data" / "ODIR5K" / "raw"
 IMG_DIR = DATA_DIR / "preprocessed_images"
-CHECKPOINT = ROOT / "results" / "best_resnet18_odir.pt"
+CHECKPOINT = ROOT / "results" /"models"/ "best_resnet18_odir.pt"
 
 
 def main():
