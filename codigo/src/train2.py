@@ -200,7 +200,7 @@ def main():
     valloader = DataLoader(valds, num_workers=4, batch_size=BATCH_SIZE, shuffle=False)
     testloader = DataLoader(testds, num_workers=4, batch_size=BATCH_SIZE, shuffle=False)
 
-    model = build_resnet18(len(classes))
+    model = build_resnet18(len(classes),freeze_backbone=True)
     model = model.to(DEVICE)
 
     ## pesos por clase para compensar el desbalanceo
