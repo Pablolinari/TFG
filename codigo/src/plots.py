@@ -1,9 +1,6 @@
 """
 Gráficos de los resultados de train.py.
 
-Uso:
-    uv run src/plots.py                  # gráficos de la última ejecución
-    uv run src/plots.py RUN1 RUN2 ...    # compara varias ejecuciones (nombre de carpeta o ruta)
 
 Los gráficos de una ejecución se guardan en <run>/plots/ y las
 comparaciones en results/comparisons/.
@@ -25,23 +22,34 @@ RUNS_DIR = ROOT / "results" / "runs"
 COMPARE_DIR = ROOT / "results" / "comparisons"
 
 ## colores fijos: la clase/ejecucion i siempre tiene el mismo color
-COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100",
-          "#e87ba4", "#008300", "#6250d6", "#e34948"]
+COLORS = [
+    "#2a78d6",
+    "#eb6834",
+    "#1baf7a",
+    "#eda100",
+    "#e87ba4",
+    "#008300",
+    "#6250d6",
+    "#e34948",
+]
 TRAIN_COLOR = "#2a78d6"
 VAL_COLOR = "#eb6834"
 
-plt.rcParams.update({
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "axes.grid": True,
-    "grid.color": "#e0e0e0",
-    "grid.linewidth": 0.6,
-    "lines.linewidth": 2,
-    "figure.dpi": 120,
-})
+plt.rcParams.update(
+    {
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.grid": True,
+        "grid.color": "#e0e0e0",
+        "grid.linewidth": 0.6,
+        "lines.linewidth": 2,
+        "figure.dpi": 120,
+    }
+)
 
 
 # ---------------------------------------------------------------- carga
+
 
 def get_run(run):
     """Acepta el nombre de la carpeta o la ruta completa."""
@@ -71,17 +79,26 @@ def save(fig, path):
 
 # ---------------------------------------------------------------- una ejecución
 
+
 def plot_curves(run, metrics_to_plot=("loss", "f1_macro", "balanced_acc")):
     """Train vs val por época. Sirve para ver sobreajuste o underfitting."""
     run = get_run(run)
     _, df = load_run(run)
     best = df.loc[df["is_best"], "epoch"].max()
 
-    fig, axes = plt.subplots(1, len(metrics_to_plot), figsize=(5 * len(metrics_to_plot), 4))
+    fig, axes = plt.subplots(
+        1, len(metrics_to_plot), figsize=(5 * len(metrics_to_plot), 4)
+    )
     for ax, m in zip(np.atleast_1d(axes), metrics_to_plot):
         ax.plot(df["epoch"], df[f"train_{m}"], color=TRAIN_COLOR, label="train")
         ax.plot(df["epoch"], df[f"val_{m}"], color=VAL_COLOR, label="val")
-        ax.axvline(best, color="#888888", linestyle="--", linewidth=1, label=f"mejor época ({best})")
+        ax.axvline(
+            best,
+            color="#888888",
+            linestyle="--",
+            linewidth=1,
+            label=f"mejor época ({best})",
+        )
         ax.set_title(m)
         ax.set_xlabel("época")
         ax.legend()
@@ -162,12 +179,18 @@ def plot_run(run):
 
 # ---------------------------------------------------------------- comparar ejecuciones
 
+
 def compare_curves(runs, metric="val_f1_macro", name=None):
     """La misma métrica por época para varias ejecuciones."""
     fig, ax = plt.subplots(figsize=(8, 5))
     for i, run in enumerate(runs):
         _, df = load_run(run)
-        ax.plot(df["epoch"], df[metric], color=COLORS[i % len(COLORS)], label=get_run(run).name)
+        ax.plot(
+            df["epoch"],
+            df[metric],
+            color=COLORS[i % len(COLORS)],
+            label=get_run(run).name,
+        )
     ax.set_title(metric)
     ax.set_xlabel("época")
     ax.legend(fontsize=8)
@@ -181,8 +204,15 @@ def compare_test(runs, metrics=("test_f1_macro", "test_balanced_acc", "test_accu
         run = get_run(run)
         config = json.loads((run / "config.json").read_text())
         test = pd.read_csv(run / "test_metrics.csv").iloc[0]
-        rows.append({"run": run.name, "lr": config["lr"], "batch_size": config["batch_size"],
-                     "epochs": config["epochs"], **test.to_dict()})
+        rows.append(
+            {
+                "run": run.name,
+                "lr": config["lr"],
+                "batch_size": config["batch_size"],
+                "epochs": config["epochs"],
+                **test.to_dict(),
+            }
+        )
     table = pd.DataFrame(rows)
     COMPARE_DIR.mkdir(parents=True, exist_ok=True)
     table.to_csv(COMPARE_DIR / "test_comparison.csv", index=False)
@@ -192,8 +222,13 @@ def compare_test(runs, metrics=("test_f1_macro", "test_balanced_acc", "test_accu
     width = 0.8 / len(table)
     fig, ax = plt.subplots(figsize=(8, 5))
     for i, row in table.iterrows():
-        bars = ax.bar(x + i * width - 0.4 + width / 2, [row[m] for m in metrics], width * 0.9,
-                      color=COLORS[i % len(COLORS)], label=row["run"])
+        bars = ax.bar(
+            x + i * width - 0.4 + width / 2,
+            [row[m] for m in metrics],
+            width * 0.9,
+            color=COLORS[i % len(COLORS)],
+            label=row["run"],
+        )
         ax.bar_label(bars, fmt="%.3f", fontsize=8)
     ax.set_xticks(x, [m.replace("test_", "") for m in metrics])
     ax.set_ylim(0, 1.05)
