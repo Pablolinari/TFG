@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import Path
 import random
 
@@ -95,7 +96,9 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 ROOT = Path(__file__).parents[1]
 DATA_DIR = ROOT / "data" / DATASET / "raw"
 IMG_DIR = DATA_DIR / "preprocessed_images"
-CHECKPOINT = ROOT / "results" / "models" / f"best_{MODEL_NAME}_{DATASET}.pt"
+## una carpeta por ejecucion: results/runs/<fecha>_<modelo>_<dataset>/
+RUN_DIR = ROOT / "results" / "runs" / f"{datetime.now():%Y%m%d-%H%M%S}_{MODEL_NAME}_{DATASET}"
+CHECKPOINT = RUN_DIR / f"best_{MODEL_NAME}_{DATASET}.pt"
 
 
 def main():
