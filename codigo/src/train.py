@@ -86,7 +86,7 @@ def evaluate(model, loader, loss_fn, device, classes):
 
 MODEL_NAME = "resnet18"
 DATASET = "ODIR5K"
-EPOCHS = 10
+EPOCHS = 30
 LR = 1e-4
 BATCH_SIZE = 64
 SEED = 42
@@ -132,7 +132,7 @@ def main():
     valloader = DataLoader(valds, num_workers=4, batch_size=BATCH_SIZE, shuffle=False)
     testloader = DataLoader(testds, num_workers=4, batch_size=BATCH_SIZE, shuffle=False)
 
-    model = build_resnet18(len(classes))
+    model = build_resnet18(len(classes),freeze_backbone=True)
     model = model.to(DEVICE)
 
     ## pesos por clase para compensar el desbalanceo
