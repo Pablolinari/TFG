@@ -55,10 +55,11 @@
 )
 
 #include "capitulos/01-Introduccion.typst"
+#include "capitulos/05-AprendizajeContinuoInfo.typst"
 
 
 
 
 
 
-#bibliography("biblio.bib",style: "apa")
+#bibliography("TFG.bib",style: "apa")
