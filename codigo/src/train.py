@@ -15,7 +15,7 @@ from sklearn.metrics import (
 from torch.utils.data import DataLoader
 import torch
 from data import DATASETS, MedImageDataset
-from model import build_resnet18
+from model import build_resnet18, build_efficientNet
 
 
 def compute_metrics(ytrue, ypred, classes):
@@ -116,8 +116,8 @@ def append_history(path, row):
 
 #constantes para el entrenamiento 
 
-MODEL_NAME = "resnet18"
-DATASET = "ODIR5K"
+MODEL_NAME = "resnet"
+DATASET = "HAM10000"
 EPOCHS = 30
 LR = 1e-4
 BATCH_SIZE = 64
@@ -174,6 +174,7 @@ def main():
     testloader = DataLoader(testds, num_workers=4, batch_size=BATCH_SIZE, shuffle=False)
 
     model = build_resnet18(len(classes), freeze_backbone=True)
+   #model = build_efficientNet(len(classes), freeze_backbone=True)
     model = model.to(DEVICE)
 
     ## pesos por clase para compensar el desbalanceo
