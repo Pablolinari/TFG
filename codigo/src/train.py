@@ -1,4 +1,6 @@
+import csv
 from datetime import datetime
+import json
 from pathlib import Path
 import random
 
@@ -82,8 +84,6 @@ def evaluate(model, loader, loss_fn, device, classes):
         "loss": acumulated_loss / len(loader),
         **compute_metrics(ytrue, ypred, classes),
         "confusion": confusion_matrix(ytrue, ypred, labels=list(range(len(classes)))),
-        "ytrue": ytrue,
-        "ypred": ypred,
     }
 
 
@@ -92,6 +92,27 @@ def print_evaluation(evaluation):
     print(f"eval accuracy : {evaluation['accuracy']}")
     print(f"eval balanced acc : {evaluation['balanced_acc']}")
     print(f"eval f1 score : {evaluation['f1_macro']}")
+
+
+## claves de evaluate() que no son escalares y no van al csv
+NON_SCALAR = ("confusion",)
+
+
+def scalars(metrics, prefix):
+    return {
+        f"{prefix}_{k}": float(v) for k, v in metrics.items() if k not in NON_SCALAR
+    }
+
+
+def append_history(path, row):
+    ## se escribe una fila por epoch y se cierra el fichero, asi si el
+    # entrenamiento se corta a medias no se pierde lo que ya habia
+    new = not path.exists()
+    with open(path, "a", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(row.keys()))
+        if new:
+            writer.writeheader()
+        writer.writerow(row)
 
 #constantes para el entrenamiento 
 
@@ -114,6 +135,7 @@ RUN_DIR = (
     ROOT / "results" / "runs" / f"{datetime.now():%Y%m%d-%H%M%S}_{MODEL_NAME}_{DATASET}"
 )
 CHECKPOINT = RUN_DIR / f"best_{MODEL_NAME}_{DATASET}.pt"
+HISTORY = RUN_DIR / "history.csv"
 
 
 def main():
@@ -159,7 +181,8 @@ def main():
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=LR)
     best_f1 = -1.0
-    CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
+    best_epoch = -1
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
 
     for i in range(EPOCHS):
 
@@ -172,9 +195,19 @@ def main():
         print(f"train loss : {train_m['loss']}")
         print_evaluation(evaluation)
 
+        append_history(
+            HISTORY,
+            {
+                "epoch": i,
+                "lr": optimizer.param_groups[0]["lr"],
+                **scalars(train_m, "train"),
+                **scalars(evaluation, "val"),
+            },
+        )
         ## guardo el modelo si es el mejor hasta ahora en f1 de validacion
         if evaluation["f1_macro"] > best_f1:
             best_f1 = evaluation["f1_macro"]
+            best_epoch = i
             torch.save(
                 {"state_dict": model.state_dict(), "classes": classes}, CHECKPOINT
             )
@@ -186,6 +219,29 @@ def main():
     evaluation = evaluate(model, testloader, loss_fn, DEVICE, classes)
     print("----- test (mejor modelo) -----")
     print_evaluation(evaluation)
+
+    test_out = {
+        ## parametros con los que se entreno, junto a los resultados de test
+        "config": {
+            "model": MODEL_NAME,
+            "dataset": DATASET,
+            "epochs": EPOCHS,
+            "lr": LR,
+            "batch_size": BATCH_SIZE,
+            "seed": SEED,
+            "device": DEVICE,
+            "classes": list(classes),
+            "n_train": len(trainds),
+            "n_val": len(valds),
+            "n_test": len(testds),
+        },
+        "best_epoch": best_epoch,
+        "best_val_f1_macro": float(best_f1),
+        **{k: float(v) for k, v in evaluation.items() if k not in NON_SCALAR},
+        "confusion": evaluation["confusion"].tolist(),
+    }
+    (RUN_DIR / "test_metrics.json").write_text(json.dumps(test_out, indent=2))
+    print(f"resultados guardados en {RUN_DIR}")
 
 
 if __name__ == "__main__":
