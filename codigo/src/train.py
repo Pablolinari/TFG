@@ -12,7 +12,7 @@ from sklearn.metrics import (
 )
 from torch.utils.data import DataLoader
 import torch
-from data import MedImageDataset, get_transforms_odir
+from data import DATASETS, MedImageDataset
 from model import build_resnet18
 
 
@@ -55,7 +55,10 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device, classes):
 
     ypred = torch.cat(allpreds).numpy()
     ytrue = torch.cat(alllabels).numpy()
-    return {"loss": acumulated_loss / len(loader), **compute_metrics(ytrue, ypred, classes)}
+    return {
+        "loss": acumulated_loss / len(loader),
+        **compute_metrics(ytrue, ypred, classes),
+    }
 
 
 @torch.no_grad()
@@ -84,6 +87,14 @@ def evaluate(model, loader, loss_fn, device, classes):
     }
 
 
+def print_evaluation(evaluation):
+    print(f"eval loss : {evaluation['loss']}")
+    print(f"eval accuracy : {evaluation['accuracy']}")
+    print(f"eval balanced acc : {evaluation['balanced_acc']}")
+    print(f"eval f1 score : {evaluation['f1_macro']}")
+
+#constantes para el entrenamiento 
+
 MODEL_NAME = "resnet18"
 DATASET = "ODIR5K"
 EPOCHS = 30
@@ -94,45 +105,53 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 ## rutas a partir de este fichero, asi funciona se ejecute desde donde se ejecute
 ROOT = Path(__file__).parents[1]
-DATA_DIR = ROOT / "data" / DATASET / "raw"
-IMG_DIR = DATA_DIR / "preprocessed_images"
+DATA_CFG = DATASETS[DATASET]
+CSV_DIR = ROOT / DATA_CFG["csv_dir"]
+IMG_DIR = ROOT / DATA_CFG["img_dir"]
+get_transforms = DATA_CFG["transforms"]
 ## una carpeta por ejecucion: results/runs/<fecha>_<modelo>_<dataset>/
-RUN_DIR = ROOT / "results" / "runs" / f"{datetime.now():%Y%m%d-%H%M%S}_{MODEL_NAME}_{DATASET}"
+RUN_DIR = (
+    ROOT / "results" / "runs" / f"{datetime.now():%Y%m%d-%H%M%S}_{MODEL_NAME}_{DATASET}"
+)
 CHECKPOINT = RUN_DIR / f"best_{MODEL_NAME}_{DATASET}.pt"
 
 
 def main():
+
+
     random.seed(SEED)
     np.random.seed(SEED)
     torch.manual_seed(SEED)
 
     trainds = MedImageDataset(
-        DATA_DIR / "train.csv",
+        CSV_DIR / "train.csv",
         IMG_DIR,
-        transform=get_transforms_odir(train=True),
+        transform=get_transforms(train=True),
     )
     ## test y val usan las clases de train para que los indices coincidan
     # es por que está desbalanceado
 
     testds = MedImageDataset(
-        DATA_DIR / "test.csv",
+        CSV_DIR / "test.csv",
         IMG_DIR,
-        transform=get_transforms_odir(train=False),
+        transform=get_transforms(train=False),
         classes=trainds.classes,
     )
     valds = MedImageDataset(
-        DATA_DIR / "val.csv",
+        CSV_DIR / "val.csv",
         IMG_DIR,
-        transform=get_transforms_odir(train=False),
+        transform=get_transforms(train=False),
         classes=trainds.classes,
     )
 
     classes = trainds.classes
-    trainloader = DataLoader(trainds, num_workers=4, batch_size=BATCH_SIZE, shuffle=True)
+    trainloader = DataLoader(
+        trainds, num_workers=4, batch_size=BATCH_SIZE, shuffle=True
+    )
     valloader = DataLoader(valds, num_workers=4, batch_size=BATCH_SIZE, shuffle=False)
     testloader = DataLoader(testds, num_workers=4, batch_size=BATCH_SIZE, shuffle=False)
 
-    model = build_resnet18(len(classes),freeze_backbone=True)
+    model = build_resnet18(len(classes), freeze_backbone=True)
     model = model.to(DEVICE)
 
     ## pesos por clase para compensar el desbalanceo
@@ -144,20 +163,21 @@ def main():
 
     for i in range(EPOCHS):
 
-        train_m = train_one_epoch(model, trainloader, loss_fn, optimizer, DEVICE, classes)
+        train_m = train_one_epoch(
+            model, trainloader, loss_fn, optimizer, DEVICE, classes
+        )
         evaluation = evaluate(model, valloader, loss_fn, DEVICE, classes)
 
         print(f"----- epoch {i} -----")
         print(f"train loss : {train_m['loss']}")
-        print(f"eval loss : {evaluation['loss']}")
-        print(f"eval accuracy : {evaluation['accuracy']}")
-        print(f"eval balanced acc : {evaluation['balanced_acc']}")
-        print(f"eval f1 score : {evaluation['f1_macro']}")
+        print_evaluation(evaluation)
 
         ## guardo el modelo si es el mejor hasta ahora en f1 de validacion
         if evaluation["f1_macro"] > best_f1:
             best_f1 = evaluation["f1_macro"]
-            torch.save({"state_dict": model.state_dict(), "classes": classes}, CHECKPOINT)
+            torch.save(
+                {"state_dict": model.state_dict(), "classes": classes}, CHECKPOINT
+            )
             print(f"mejor modelo guardado (f1 {best_f1})")
 
     ## evaluacion en test una sola vez, con el mejor modelo
@@ -165,10 +185,7 @@ def main():
     model.load_state_dict(torch.load(CHECKPOINT, map_location=DEVICE)["state_dict"])
     evaluation = evaluate(model, testloader, loss_fn, DEVICE, classes)
     print("----- test (mejor modelo) -----")
-    print(f"test loss : {evaluation['loss']}")
-    print(f"test accuracy : {evaluation['accuracy']}")
-    print(f"test balanced acc : {evaluation['balanced_acc']}")
-    print(f"test f1 score : {evaluation['f1_macro']}")
+    print_evaluation(evaluation)
 
 
 if __name__ == "__main__":

@@ -114,3 +114,23 @@ class MedImageDataset(Dataset):
             f"{type(self).__name__}(n={len(self)}, "
             f"clases={len(self.classes)}: {reparto})"
         )
+
+
+## configuracion de cada dataset. Las rutas son relativas a codigo/:
+##   csv_dir: carpeta con train.csv, val.csv y test.csv
+##   img_dir: carpeta con las imagenes
+##   transforms: funcion que devuelve las transformaciones (train=True/False)
+
+## para que sea mas facil cambiar en el train.py
+DATASETS = {
+    "ODIR5K": {
+        "csv_dir": "data/ODIR5K/raw",
+        "img_dir": "data/ODIR5K/raw/preprocessed_images",
+        "transforms": get_transforms_odir,
+    },
+    "HAM10000": {
+        "csv_dir": "data/HAM10000",
+        "img_dir": "data/HAM10000/raw",
+        "transforms": get_transforms,
+    },
+}
