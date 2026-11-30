@@ -21,17 +21,20 @@ from model import build_resnet18, build_efficientNet
 def compute_metrics(ytrue, ypred, classes):
     labels = list(range(len(classes)))
     metrics = {
-        "accuracy": accuracy_score(ytrue, ypred),
-        "balanced_acc": balanced_accuracy_score(ytrue, ypred),
-        "f1_macro": f1_score(ytrue, ypred, average="macro", zero_division=0),
-        "f1_weighted": f1_score(ytrue, ypred, average="weighted", zero_division=0),
+        "accuracy": float(accuracy_score(ytrue, ypred)),
+        "balanced_acc": float(balanced_accuracy_score(ytrue, ypred)),
+        "f1_macro": float(f1_score(ytrue, ypred, average="macro", zero_division=0)),
+        "f1_weighted": float(
+            f1_score(ytrue, ypred, average="weighted", zero_division=0)
+        ),
     }
-    ## metricas por clase: con datos desbalanceados es lo que dice que clase falla
+    ## metricas por clase
+
     recalls = recall_score(ytrue, ypred, labels=labels, average=None, zero_division=0)
     f1s = f1_score(ytrue, ypred, labels=labels, average=None, zero_division=0)
     for c, r, f in zip(classes, recalls, f1s):
-        metrics[f"recall_{c}"] = r
-        metrics[f"f1_{c}"] = f
+        metrics[f"recall_{c}"] = float(r)
+        metrics[f"f1_{c}"] = float(f)
     return metrics
 
 
@@ -80,11 +83,12 @@ def evaluate(model, loader, loss_fn, device, classes):
     ypred = torch.cat(allpreds).numpy()
     ytrue = torch.cat(alllabels).numpy()
 
-    return {
+    metrics = {
         "loss": acumulated_loss / len(loader),
         **compute_metrics(ytrue, ypred, classes),
-        "confusion": confusion_matrix(ytrue, ypred, labels=list(range(len(classes)))),
     }
+    confusion = confusion_matrix(ytrue, ypred, labels=list(range(len(classes))))
+    return metrics, confusion
 
 
 def print_evaluation(evaluation):
@@ -94,19 +98,9 @@ def print_evaluation(evaluation):
     print(f"eval f1 score : {evaluation['f1_macro']}")
 
 
-## claves de evaluate() que no son escalares y no van al csv
-NON_SCALAR = ("confusion",)
-
-
-def scalars(metrics, prefix):
-    return {
-        f"{prefix}_{k}": float(v) for k, v in metrics.items() if k not in NON_SCALAR
-    }
-
-
 def append_history(path, row):
-    ## se escribe una fila por epoch y se cierra el fichero, asi si el
-    # entrenamiento se corta a medias no se pierde lo que ya habia
+    ## se escribe una fila por epoch y se cierra el fichero
+
     new = not path.exists()
     with open(path, "a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(row.keys()))
@@ -114,7 +108,8 @@ def append_history(path, row):
             writer.writeheader()
         writer.writerow(row)
 
-#constantes para el entrenamiento 
+
+# constantes para el entrenamiento
 
 MODEL_NAME = "resnet"
 DATASET = "HAM10000"
@@ -140,7 +135,6 @@ HISTORY = RUN_DIR / "history.csv"
 
 def main():
 
-
     random.seed(SEED)
     np.random.seed(SEED)
     torch.manual_seed(SEED)
@@ -151,7 +145,6 @@ def main():
         transform=get_transforms(train=True),
     )
     ## test y val usan las clases de train para que los indices coincidan
-    # es por que está desbalanceado
 
     testds = MedImageDataset(
         CSV_DIR / "test.csv",
@@ -174,7 +167,7 @@ def main():
     testloader = DataLoader(testds, num_workers=4, batch_size=BATCH_SIZE, shuffle=False)
 
     model = build_resnet18(len(classes), freeze_backbone=True)
-   #model = build_efficientNet(len(classes), freeze_backbone=True)
+    # model = build_efficientNet(len(classes), freeze_backbone=True)
     model = model.to(DEVICE)
 
     ## pesos por clase para compensar el desbalanceo
@@ -190,7 +183,7 @@ def main():
         train_m = train_one_epoch(
             model, trainloader, loss_fn, optimizer, DEVICE, classes
         )
-        evaluation = evaluate(model, valloader, loss_fn, DEVICE, classes)
+        evaluation, _ = evaluate(model, valloader, loss_fn, DEVICE, classes)
 
         print(f"----- epoch {i} -----")
         print(f"train loss : {train_m['loss']}")
@@ -201,8 +194,8 @@ def main():
             {
                 "epoch": i,
                 "lr": optimizer.param_groups[0]["lr"],
-                **scalars(train_m, "train"),
-                **scalars(evaluation, "val"),
+                **{f"train_{k}": v for k, v in train_m.items()},
+                **{f"val_{k}": v for k, v in evaluation.items()},
             },
         )
         ## guardo el modelo si es el mejor hasta ahora en f1 de validacion
@@ -217,12 +210,13 @@ def main():
     ## evaluacion en test una sola vez, con el mejor modelo
 
     model.load_state_dict(torch.load(CHECKPOINT, map_location=DEVICE)["state_dict"])
-    evaluation = evaluate(model, testloader, loss_fn, DEVICE, classes)
+    evaluation, confusion = evaluate(model, testloader, loss_fn, DEVICE, classes)
     print("----- test (mejor modelo) -----")
     print_evaluation(evaluation)
 
+    # guardo los parametros con los que se entrena 
+
     test_out = {
-        ## parametros con los que se entreno, junto a los resultados de test
         "config": {
             "model": MODEL_NAME,
             "dataset": DATASET,
@@ -238,8 +232,8 @@ def main():
         },
         "best_epoch": best_epoch,
         "best_val_f1_macro": float(best_f1),
-        **{k: float(v) for k, v in evaluation.items() if k not in NON_SCALAR},
-        "confusion": evaluation["confusion"].tolist(),
+        **evaluation,
+        "confusion": confusion.tolist(),
     }
     (RUN_DIR / "test_metrics.json").write_text(json.dumps(test_out, indent=2))
     print(f"resultados guardados en {RUN_DIR}")

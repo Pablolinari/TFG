@@ -14,7 +14,9 @@ IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 
 
-def get_transforms(train: bool, img_size: int = 224) -> v2.Compose:
+def get_transforms(
+    train: bool, img_size: int = 224, color_jitter: bool = False
+) -> v2.Compose:
     if train:
         geom = [
             v2.RandomResizedCrop(img_size, scale=(0.8, 1.0)),
@@ -22,6 +24,9 @@ def get_transforms(train: bool, img_size: int = 224) -> v2.Compose:
             v2.RandomVerticalFlip(),
             v2.RandomRotation(90),
         ]
+        ## en dermatoscopia el color cambia mucho entre equipos
+        if color_jitter:
+            geom.append(v2.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.1))
     else:
         geom = [v2.Resize(int(img_size * 256 / 224)), v2.CenterCrop(img_size)]
 
@@ -102,11 +107,21 @@ class MedImageDataset(Dataset):
         """Número de imágenes de cada clase"""
         return self.img_labels[self.img_labels.columns[self.LABEL_COL]].value_counts()
 
-    def class_weights(self):
-        """Peso de cada clase"""
+    def class_weights(self, power: float = 1.0):
+        """Peso de cada clase: (N / (K * n_c)) ** power
+
+        power=1 -> frecuencia inversa (lo de siempre)
+        power=0.5 -> raiz cuadrada, mas suave
+        power=0 -> todos los pesos a 1 (sin pesos)
+        """
         counts = self.class_counts().reindex(self.classes).to_numpy()
-        w = len(self) / (len(self.classes) * counts)
+        w = (len(self) / (len(self.classes) * counts)) ** power
         return torch.tensor(w, dtype=torch.float32)
+
+    def labels(self):
+        """Indice de clase de cada imagen, en el orden del dataset"""
+        col = self.img_labels.columns[self.LABEL_COL]
+        return self.img_labels[col].map(self.class_to_idx).to_numpy()
 
     def __repr__(self):
         reparto = ", ".join(f"{c}={n}" for c, n in self.class_counts().items())
