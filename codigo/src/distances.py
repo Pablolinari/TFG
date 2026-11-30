@@ -1,7 +1,7 @@
 import torch 
 from torch import nn
 from model import build_efficientNet,build_resnet18
-from data import HammImageDataset ,get_transforms
+from data import MedImageDataset ,get_transforms
 from sklearn.decomposition import PCA
 from sklearn.covariance import LedoitWolf
 import numpy as np
