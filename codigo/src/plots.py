@@ -112,7 +112,8 @@ def plot_confusion(test_json, normalize=True):
             color = "white" if cm[i, j] > cm.max() / 2 else "black"
             ax.text(j, i, txt, ha="center", va="center", fontsize=8, color=color)
     fig.colorbar(im, ax=ax)
-    return _save(fig, test_json, "test_confusion.png")
+    name = "test_confusion.png" if normalize else "test_confusion_counts.png"
+    return _save(fig, test_json, name)
 
 
 def plot_test_per_class(test_json):
@@ -146,6 +147,7 @@ def plot_run(run_dir):
     plot_val_per_class(history, "recall")
     if test.exists():  ## si el entrenamiento se cortó no hay test
         plot_confusion(test)
+        plot_confusion(test, normalize=False)
         plot_test_per_class(test)
     plt.close("all")
 
