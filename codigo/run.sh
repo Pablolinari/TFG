@@ -11,7 +11,7 @@ for dataset in HAM10000 ODIR5K; do
         uv run src/train_balanced.py \
             --model "$model" \
             --dataset "$dataset" \
-            --epochs 15 \
+            --epochs 30 \
             --freeze-backbone
     done
 done
