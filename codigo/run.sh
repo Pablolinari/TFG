@@ -1,17 +1,35 @@
 #!/usr/bin/env bash
-# Entrena train_balanced.py con los dos modelos sobre los dos datasets,
-# 15 epocas y backbone congelado.
+# Lanza los entrenamientos de src/train.py:
+#   1) Todos los modelos x todos los datasets, balanceados (--balance loss),
+#      con backbone congelado y sin congelar (fine-tuning).
+#   2) Baseline sin balancear: resnet en cada dataset, congelado y sin congelar.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
-for dataset in HAM10000 ODIR5K; do
-    for model in resnet efficientnet; do
-        echo "===== $model / $dataset ====="
-        uv run src/train_balanced.py \
-            --model "$model" \
-            --dataset "$dataset" \
-            --epochs 30 \
-            --freeze-backbone
+DATASETS=(HAM10000 ODIR5K)
+MODELS=(resnet efficientnet)
+FREEZE_FLAGS=(--freeze-backbone --no-freeze-backbone)
+BALANCE=loss
+EPOCHS=30
+
+train() {
+    echo "===== $* ====="
+    uv run src/train.py --epochs "$EPOCHS" "$@"
+}
+
+# 1) Todo balanceado: modelos x datasets x (congelado / sin congelar)
+for dataset in "${DATASETS[@]}"; do
+    for model in "${MODELS[@]}"; do
+        for freeze in "${FREEZE_FLAGS[@]}"; do
+            train --model "$model" --dataset "$dataset" --balance "$BALANCE" "$freeze"
+        done
+    done
+done
+
+# 2) Sin balancear: resnet en cada dataset, congelado y sin congelar
+for dataset in "${DATASETS[@]}"; do
+    for freeze in "${FREEZE_FLAGS[@]}"; do
+        train --model resnet --dataset "$dataset" --balance none "$freeze"
     done
 done
