@@ -5,6 +5,8 @@ Estrategia de balanceo (--balance), solo se aplica una a la vez:
   none     cross entropy normal
   loss     cross entropy con pesos (N / (K * n_c)) ** power
   sampler  WeightedRandomSampler con pesos 1 / n_c ** power, loss sin pesos
+  focal    focal loss (gamma = --gamma) con pesos de clase (N / (K * n_c)) ** power
+           (--power 0 para focal loss sin pesos)
 --power 1.0 = frecuencia inversa, 0.5 = raiz cuadrada (mas suave)
 """
 
@@ -21,6 +23,7 @@ import torch
 from data import DATASETS, MedImageDataset
 from model import build_resnet18, build_efficientNet
 from utils import build_sampler, print_evaluation, append_history, compute_metrics
+from losses import FocalLoss
 
 
 def train_one_epoch(model, loader, loss_fn, optimizer, device, classes):
@@ -89,6 +92,7 @@ FREEZE_BACKBONE = True
 USE_SCHEDULER = True
 BALANCE = "loss"
 POWER = 1.0
+GAMMA = 2.0
 ## rutas a partir de este fichero, asi funciona se ejecute desde donde se ejecute
 ROOT = Path(__file__).parents[1]
 
@@ -114,7 +118,7 @@ def parse_args():
     p.add_argument(
         "--balance",
         default=BALANCE,
-        choices=["none", "loss", "sampler"],
+        choices=["none", "loss", "sampler", "focal"],
         help="como se compensa el desbalanceo solo una tecnica a la vez",
     )
     p.add_argument(
@@ -122,6 +126,12 @@ def parse_args():
         type=float,
         default=POWER,
         help="fuerza del balanceo: 1.0 frecuencia inversa, 0.5 raiz cuadrada",
+    )
+    p.add_argument(
+        "--gamma",
+        type=float,
+        default=GAMMA,
+        help="gamma de la focal loss (solo con --balance focal); 0 = cross entropy",
     )
     return p.parse_args()
 
@@ -141,6 +151,8 @@ def main():
     run_name = f"{datetime.now():%Y%m%d-%H%M%S}_{args.model}_{args.dataset}"
     if args.balance != "none":
         run_name += f"_{args.balance}_p{args.power:g}"
+        if args.balance == "focal":
+            run_name += f"_g{args.gamma:g}"
     else:
         run_name += "_none"
     if not args.freeze_backbone:
@@ -201,6 +213,9 @@ def main():
     if args.balance == "loss":
         weights = trainds.class_weights(power=args.power).to(DEVICE)
         loss_fn = torch.nn.CrossEntropyLoss(weight=weights)
+    elif args.balance == "focal":
+        weights = trainds.class_weights(power=args.power).to(DEVICE)
+        loss_fn = FocalLoss(gamma=args.gamma, weight=weights)
     else:
         loss_fn = torch.nn.CrossEntropyLoss()
     ## val y test siempre sin pesos, para que la loss sea comparable entre runs

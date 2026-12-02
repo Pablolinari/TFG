@@ -12,10 +12,14 @@ MODELS=(resnet efficientnet)
 FREEZE_FLAGS=(--freeze-backbone --no-freeze-backbone)
 BALANCE=loss
 EPOCHS=30
+LR_FROZEN=1e-3
+LR_FT=1e-4
 
 train() {
-    echo "===== $* ====="
-    uv run src/train.py --epochs "$EPOCHS" "$@"
+    local lr="$LR_FROZEN"
+    [[ " $* " == *" --no-freeze-backbone "* ]] && lr="$LR_FT"
+    echo "===== lr=$lr $* ====="
+    uv run src/train.py --epochs "$EPOCHS" --lr "$lr" "$@"
 }
 
 # 1) Todo balanceado: modelos x datasets x (congelado / sin congelar)
