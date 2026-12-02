@@ -56,6 +56,46 @@
   file = {/home/pablolinari/Zotero/storage/R8CML5BX/Buda et al. - 2018 - A systematic study of the class imbalance problem in convolutional neural networks.pdf}
 }
 
+@article{budaSystematicStudyClass2018a,
+  title = {A Systematic Study of the Class Imbalance Problem in Convolutional Neural Networks},
+  author = {Buda, Mateusz and Maki, Atsuto and Mazurowski, Maciej A.},
+  year = 2018,
+  month = oct,
+  journal = {Neural Networks},
+  volume = {106},
+  pages = {249--259},
+  issn = {08936080},
+  doi = {10.1016/j.neunet.2018.07.011},
+  urldate = {2026-12-02},
+  abstract = {In this study, we systematically investigate the impact of class imbalance on classification performance of convolutional neural networks (CNNs) and compare frequently used methods to address the issue. Class imbalance is a common problem that has been comprehensively studied in classical machine learning, yet very limited systematic research is available in the context of deep learning. In our study, we use three benchmark datasets of increasing complexity, MNIST, CIFAR-10 and ImageNet, to investigate the effects of imbalance on classification and perform an extensive comparison of several methods to address the issue: oversampling, undersampling, two-phase training, and thresholding that compensates for prior class probabilities. Our main evaluation metric is area under the receiver operating characteristic curve (ROC AUC) adjusted to multi-class tasks since overall accuracy metric is associated with notable difficulties in the context of imbalanced data. Based on results from our experiments we conclude that (i) the effect of class imbalance on classification performance is detrimental; (ii) the method of addressing class imbalance that emerged as dominant in almost all analyzed scenarios was oversampling; (iii) oversampling should be applied to the level that completely eliminates the imbalance, whereas the optimal undersampling ratio depends on the extent of imbalance; (iv) as opposed to some classical machine learning models, oversampling does not cause overfitting of CNNs; (v) thresholding should be applied to compensate for prior class probabilities when overall number of properly classified cases is of interest.},
+  langid = {english},
+  file = {/home/pablolinari/Zotero/storage/H69F8H5J/Buda et al. - 2018 - A systematic study of the class imbalance problem in convolutional neural networks.pdf}
+}
+
+@article{caoLearningImbalancedDatasets,
+  title = {Learning {{Imbalanced Datasets}} with {{Label-Distribution-Aware Margin Loss}}},
+  author = {Cao, Kaidi and Wei, Colin and Gaidon, Adrien and Arechiga, Nikos and Ma, Tengyu},
+  abstract = {Deep learning algorithms can fare poorly when the training dataset suffers from heavy class-imbalance but the testing criterion requires good generalization on less frequent classes. We design two novel methods to improve performance in such scenarios. First, we propose a theoretically-principled label-distribution-aware margin (LDAM) loss motivated by minimizing a margin-based generalization bound. This loss replaces the standard cross-entropy objective during training and can be applied with prior strategies for training with class-imbalance such as re-weighting or re-sampling. Second, we propose a simple, yet effective, training schedule that defers re-weighting until after the initial stage, allowing the model to learn an initial representation while avoiding some of the complications associated with re-weighting or re-sampling. We test our methods on several benchmark vision tasks including the real-world imbalanced dataset iNaturalist 2018. Our experiments show that either of these methods alone can already improve over existing techniques and their combination achieves even better performance gains1.},
+  langid = {english},
+  file = {/home/pablolinari/Zotero/storage/TS8XC7NX/Cao et al. - Learning Imbalanced Datasets with Label-Distribution-Aware Margin Loss.pdf}
+}
+
+@article{cuiClassBalancedLossBased,
+  title = {Class-{{Balanced Loss Based}} on {{Effective Number}} of {{Samples}}},
+  author = {Cui, Yin and Jia, Menglin and Lin, Tsung-Yi and Song, Yang and Belongie, Serge},
+  abstract = {With the rapid increase of large-scale, real-world datasets, it becomes critical to address the problem of longtailed data distribution (i.e., a few classes account for most of the data, while most classes are under-represented). Existing solutions typically adopt class re-balancing strategies such as re-sampling and re-weighting based on the number of observations for each class. In this work, we argue that as the number of samples increases, the additional benefit of a newly added data point will diminish. We introduce a novel theoretical framework to measure data overlap by associating with each sample a small neighboring region rather than a single point. The effective number of samples is defined as the volume of samples and can be calculated by a simple formula (1-{$\beta$}n)/(1-{$\beta$}), where n is the number of samples and {$\beta$} {$\in$} [0, 1) is a hyperparameter. We design a re-weighting scheme that uses the effective number of samples for each class to re-balance the loss, thereby yielding a class-balanced loss. Comprehensive experiments are conducted on artificially induced long-tailed CIFAR datasets and large-scale datasets including ImageNet and iNaturalist. Our results show that when trained with the proposed class-balanced loss, the network is able to achieve significant performance gains on long-tailed datasets.},
+  langid = {english},
+  file = {/home/pablolinari/Zotero/storage/KV3EG2CW/Cui et al. - Class-Balanced Loss Based on Effective Number of Samples.pdf}
+}
+
+@article{cuiClassBalancedLossBaseda,
+  title = {Class-{{Balanced Loss Based}} on {{Effective Number}} of {{Samples}}},
+  author = {Cui, Yin and Jia, Menglin and Lin, Tsung-Yi and Song, Yang and Belongie, Serge},
+  abstract = {With the rapid increase of large-scale, real-world datasets, it becomes critical to address the problem of longtailed data distribution (i.e., a few classes account for most of the data, while most classes are under-represented). Existing solutions typically adopt class re-balancing strategies such as re-sampling and re-weighting based on the number of observations for each class. In this work, we argue that as the number of samples increases, the additional benefit of a newly added data point will diminish. We introduce a novel theoretical framework to measure data overlap by associating with each sample a small neighboring region rather than a single point. The effective number of samples is defined as the volume of samples and can be calculated by a simple formula (1-{$\beta$}n)/(1-{$\beta$}), where n is the number of samples and {$\beta$} {$\in$} [0, 1) is a hyperparameter. We design a re-weighting scheme that uses the effective number of samples for each class to re-balance the loss, thereby yielding a class-balanced loss. Comprehensive experiments are conducted on artificially induced long-tailed CIFAR datasets and large-scale datasets including ImageNet and iNaturalist. Our results show that when trained with the proposed class-balanced loss, the network is able to achieve significant performance gains on long-tailed datasets.},
+  langid = {english},
+  file = {/home/pablolinari/Zotero/storage/8THN79NR/Cui et al. - Class-Balanced Loss Based on Effective Number of Samples.pdf}
+}
+
 @article{heLearningImbalancedData2009,
   title = {Learning from {{Imbalanced Data}}},
   author = {He, Haibo and Garcia, Edwardo A.},
@@ -102,6 +142,30 @@
   file = {/home/pablolinari/Zotero/storage/XLTX4E9L/Kirkpatrick et al. - 2017 - Overcoming catastrophic forgetting in neural networks.pdf}
 }
 
+@article{liAutoBalanceOptimizedLoss,
+  title = {{{AutoBalance}}: {{Optimized Loss Functions}} for {{Imbalanced Data}}},
+  author = {Li, Mingchen and Zhang, Xuechen and Thrampoulidis, Christos and Chen, Jiasi and Oymak, Samet},
+  abstract = {Imbalanced datasets are commonplace in modern machine learning problems. The presence of under-represented classes or groups with sensitive attributes results in concerns about generalization and fairness. Such concerns are further exacerbated by the fact that large capacity deep nets can perfectly fit the training data and appear to achieve perfect accuracy and fairness during training, but perform poorly during test. To address these challenges, we propose AutoBalance, a bi-level optimization framework that automatically designs a training loss function to optimize a blend of accuracy and fairness-seeking objectives. Specifically, a lower-level problem trains the model weights, and an upper-level problem tunes the loss function by monitoring and optimizing the desired objective over the validation data. Our loss design enables personalized treatment for classes/groups by employing a parametric cross-entropy loss and individualized data augmentation schemes. We evaluate the benefits and performance of our approach for the application scenarios of imbalanced and group-sensitive classification. Extensive empirical evaluations demonstrate the benefits of AutoBalance over state-of-the-art approaches. Our experimental findings are complemented with theoretical insights on loss function design and the benefits of train-validation split. All code is available open-source.},
+  langid = {english},
+  file = {/home/pablolinari/Zotero/storage/LLHYAIYB/Li et al. - AutoBalance Optimized Loss Functions for Imbalanced Data.pdf}
+}
+
+@article{liAutoBalanceOptimizedLossa,
+  title = {{{AutoBalance}}: {{Optimized Loss Functions}} for {{Imbalanced Data}}},
+  author = {Li, Mingchen and Zhang, Xuechen and Thrampoulidis, Christos and Chen, Jiasi and Oymak, Samet},
+  abstract = {Imbalanced datasets are commonplace in modern machine learning problems. The presence of under-represented classes or groups with sensitive attributes results in concerns about generalization and fairness. Such concerns are further exacerbated by the fact that large capacity deep nets can perfectly fit the training data and appear to achieve perfect accuracy and fairness during training, but perform poorly during test. To address these challenges, we propose AutoBalance, a bi-level optimization framework that automatically designs a training loss function to optimize a blend of accuracy and fairness-seeking objectives. Specifically, a lower-level problem trains the model weights, and an upper-level problem tunes the loss function by monitoring and optimizing the desired objective over the validation data. Our loss design enables personalized treatment for classes/groups by employing a parametric cross-entropy loss and individualized data augmentation schemes. We evaluate the benefits and performance of our approach for the application scenarios of imbalanced and group-sensitive classification. Extensive empirical evaluations demonstrate the benefits of AutoBalance over state-of-the-art approaches. Our experimental findings are complemented with theoretical insights on loss function design and the benefits of train-validation split. All code is available open-source.},
+  langid = {english},
+  file = {/home/pablolinari/Zotero/storage/CJMD5LCA/Li et al. - AutoBalance Optimized Loss Functions for Imbalanced Data.pdf}
+}
+
+@article{liAutoBalanceOptimizedLossb,
+  title = {{{AutoBalance}}: {{Optimized Loss Functions}} for {{Imbalanced Data}}},
+  author = {Li, Mingchen and Zhang, Xuechen and Thrampoulidis, Christos and Chen, Jiasi and Oymak, Samet},
+  abstract = {Imbalanced datasets are commonplace in modern machine learning problems. The presence of under-represented classes or groups with sensitive attributes results in concerns about generalization and fairness. Such concerns are further exacerbated by the fact that large capacity deep nets can perfectly fit the training data and appear to achieve perfect accuracy and fairness during training, but perform poorly during test. To address these challenges, we propose AutoBalance, a bi-level optimization framework that automatically designs a training loss function to optimize a blend of accuracy and fairness-seeking objectives. Specifically, a lower-level problem trains the model weights, and an upper-level problem tunes the loss function by monitoring and optimizing the desired objective over the validation data. Our loss design enables personalized treatment for classes/groups by employing a parametric cross-entropy loss and individualized data augmentation schemes. We evaluate the benefits and performance of our approach for the application scenarios of imbalanced and group-sensitive classification. Extensive empirical evaluations demonstrate the benefits of AutoBalance over state-of-the-art approaches. Our experimental findings are complemented with theoretical insights on loss function design and the benefits of train-validation split. All code is available open-source.},
+  langid = {english},
+  file = {/home/pablolinari/Zotero/storage/KEYQMF5E/Li et al. - AutoBalance Optimized Loss Functions for Imbalanced Data.pdf}
+}
+
 @misc{liLearningForgetting2017,
   title = {Learning without {{Forgetting}}},
   author = {Li, Zhizhong and Hoiem, Derek},
@@ -118,6 +182,14 @@
   langid = {english},
   keywords = {Computer Science - Computer Vision and Pattern Recognition,Computer Science - Machine Learning,Statistics - Machine Learning},
   file = {/home/pablolinari/Zotero/storage/DRQEZ85P/Li y Hoiem - 2017 - Learning without Forgetting.pdf}
+}
+
+@article{linFocalLossDense,
+  title = {Focal {{Loss}} for {{Dense Object Detection}}},
+  author = {Lin, Tsung-Yi and Goyal, Priya and Girshick, Ross and He, Kaiming and Dollar, Piotr},
+  abstract = {The highest accuracy object detectors to date are based on a two-stage approach popularized by R-CNN, where a classifier is applied to a sparse set of candidate object locations. In contrast, one-stage detectors that are applied over a regular, dense sampling of possible object locations have the potential to be faster and simpler, but have trailed the accuracy of two-stage detectors thus far. In this paper, we investigate why this is the case. We discover that the extreme foreground-background class imbalance encountered during training of dense detectors is the central cause. We propose to address this class imbalance by reshaping the standard cross entropy loss such that it down-weights the loss assigned to well-classified examples. Our novel Focal Loss focuses training on a sparse set of hard examples and prevents the vast number of easy negatives from overwhelming the detector during training. To evaluate the effectiveness of our loss, we design and train a simple dense detector we call RetinaNet. Our results show that when trained with the focal loss, RetinaNet is able to match the speed of previous one-stage detectors while surpassing the accuracy of all existing state-of-the-art two-stage detectors. Code is at: https://github.com/facebookresearch/Detectron.},
+  langid = {english},
+  file = {/home/pablolinari/Zotero/storage/VLEM95KL/Lin et al. - Focal Loss for Dense Object Detection.pdf}
 }
 
 @misc{rebuffiICaRLIncrementalClassifier2017,

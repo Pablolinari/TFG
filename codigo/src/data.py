@@ -14,9 +14,7 @@ IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 
 
-def get_transforms(
-    train: bool, img_size: int = 224, color_jitter: bool = False
-) -> v2.Compose:
+def get_transforms(train: bool, img_size: int = 224) -> v2.Compose:
     if train:
         geom = [
             v2.RandomResizedCrop(img_size, scale=(0.8, 1.0)),
@@ -24,9 +22,6 @@ def get_transforms(
             v2.RandomVerticalFlip(),
             v2.RandomRotation(90),
         ]
-        ## en dermatoscopia el color cambia mucho entre equipos
-        if color_jitter:
-            geom.append(v2.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.1))
     else:
         geom = [v2.Resize(int(img_size * 256 / 224)), v2.CenterCrop(img_size)]
 

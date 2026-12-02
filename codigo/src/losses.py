@@ -1,18 +1,12 @@
 """Funciones de pérdida para datasets desbalanceados"""
 
 import torch
-import torch.nn.functional as F
 from torch import nn
 
 
 class FocalLoss(nn.Module):
-    """Focal loss (Lin et al. 2017).
-
-    Multiplica la cross entropy por (1 - p_t)^gamma, donde p_t es la
-    probabilidad que el modelo da a la clase correcta. Los ejemplos fáciles
-    (p_t cerca de 1, casi siempre de la clase mayoritaria) pesan casi 0 y el
-    entrenamiento se centra en los difíciles. Con gamma=0 es la cross entropy.
-    """
+    """sacada de https://arxiv.org/pdf/1708.02002  son la adaptación
+    para multiclase y softmax"""
 
     def __init__(self, gamma: float = 2.0, weight: torch.Tensor | None = None):
         super().__init__()
@@ -21,8 +15,27 @@ class FocalLoss(nn.Module):
 
     def forward(self, logits, target):
         ## p_t se calcula sin pesos: es la probabilidad real de la clase correcta
-        log_pt = -F.cross_entropy(logits, target, reduction="none")
+        log_pt = -nn.functional.cross_entropy(logits, target, reduction="none")
         pt = log_pt.exp()
-        ## la cross entropy si lleva los pesos de clase (si se pasan)
-        ce = F.cross_entropy(logits, target, weight=self.weight, reduction="none")
+        ## la cross entropy si lleva los pesos de clase
+        ce = nn.functional.cross_entropy(
+            logits, target, weight=self.weight, reduction="none"
+        )
         return ((1 - pt) ** self.gamma * ce).mean()
+
+
+class ClassBalancedLoss(nn.Module):
+    """de https://arxiv.org/pdf/1901.05555"""
+
+    # beta tiene valor 0,999 en el paper y va bien
+    def __init__(self, samples_per_class: torch.Tensor, beta: float = 0.999):
+        super().__init__()
+        self.beta = beta
+        self.n = samples_per_class
+
+    def forward(self, logits, target):
+        effective_number = (1 - self.beta**self.n) / (1 - self.beta)
+        weights = 1 / effective_number
+        weights = weights * (len(self.n)) / weights.sum()
+
+        return nn.functional.cross_entropy(logits, target, weight=weights)
