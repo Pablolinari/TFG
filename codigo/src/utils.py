@@ -88,6 +88,8 @@ def split_odir(testprop, valprop, seed=42):
 ## funcion auxiliar para ver los datos
 def print_evaluation(evaluation):
     print(f"eval loss : {evaluation['loss']}")
+    if "train_loss" in evaluation:
+        print(f"eval loss (loss de train) : {evaluation['train_loss']}")
     print(f"eval accuracy : {evaluation['accuracy']}")
     print(f"eval balanced acc : {evaluation['balanced_acc']}")
     print(f"eval f1 score : {evaluation['f1_macro']}")

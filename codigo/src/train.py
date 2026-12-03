@@ -55,15 +55,18 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device, classes):
 
 
 @torch.no_grad()
-def evaluate(model, loader, loss_fn, device, classes):
+def evaluate(model, loader, loss_fn,device, classes,trainloss_fn=None):
     model.eval()
     acumulated_loss = 0
+    acumulated_trainloss=0
     allpreds, alllabels = [], []
 
     for image, label in loader:
         image, label = image.to(device), label.to(device)
         logits = model(image)
         acumulated_loss += loss_fn(logits, label).item()
+        if trainloss_fn is not None:
+            acumulated_trainloss += trainloss_fn(logits, label).item()
 
         allpreds.append(logits.argmax(dim=1).cpu())
         alllabels.append(label.cpu())
@@ -71,10 +74,12 @@ def evaluate(model, loader, loss_fn, device, classes):
     ypred = torch.cat(allpreds).numpy()
     ytrue = torch.cat(alllabels).numpy()
 
-    metrics = {
-        "loss": acumulated_loss / len(loader),
-        **compute_metrics(ytrue, ypred, classes),
-    }
+
+    metrics = {"loss": acumulated_loss / len(loader)}
+    ## loss de val con la misma funcion que train (pesos o focal), si es distinta
+    if trainloss_fn is not None:
+        metrics["train_loss"] = acumulated_trainloss / len(loader)
+    metrics.update(compute_metrics(ytrue, ypred, classes))
     confusion = confusion_matrix(ytrue, ypred, labels=list(range(len(classes))))
     return metrics, confusion
 
@@ -220,6 +225,9 @@ def main():
         loss_fn = torch.nn.CrossEntropyLoss()
     ## val y test siempre sin pesos, para que la loss sea comparable entre runs
     eval_loss_fn = torch.nn.CrossEntropyLoss()
+    ## si se entrena con otra loss (pesos o focal), val/test tambien se evaluan con
+    ## ella para poder compararla con la loss de train en la misma escala
+    train_loss_eval = loss_fn if args.balance in ("loss", "focal") else None
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
     scheduler = None
@@ -235,7 +243,9 @@ def main():
         train_m = train_one_epoch(
             model, trainloader, loss_fn, optimizer, DEVICE, classes
         )
-        evaluation, _ = evaluate(model, valloader, eval_loss_fn, DEVICE, classes)
+        evaluation, _ = evaluate(
+            model, valloader, eval_loss_fn, DEVICE, classes, trainloss_fn=train_loss_eval
+        )
 
         print(f"----- epoch {i} -----")
         print(f"train loss : {train_m['loss']}")
@@ -266,7 +276,7 @@ def main():
 
     model.load_state_dict(torch.load(checkpoint, map_location=DEVICE)["state_dict"])
     evaluation, confusionmat = evaluate(
-        model, testloader, eval_loss_fn, DEVICE, classes
+        model, testloader, eval_loss_fn, DEVICE, classes, trainloss_fn=train_loss_eval
     )
     print("----- test (mejor modelo) -----")
     print_evaluation(evaluation)

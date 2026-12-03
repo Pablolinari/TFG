@@ -57,6 +57,8 @@ def _classes_from_history(df):
 
 def plot_train_val(history_csv, metric="loss"):
     """Train vs val de una métrica por época (loss, f1_macro, balanced_acc, accuracy...).
+    Para la loss, si existe val_train_loss (train con pesos o focal) se añade la loss
+    de val calculada con la misma función que train.
     La línea discontinua marca la época del mejor modelo (máximo val_f1_macro)."""
     df = pd.read_csv(history_csv)
     best = df.loc[df["val_f1_macro"].idxmax(), "epoch"]
@@ -64,6 +66,10 @@ def plot_train_val(history_csv, metric="loss"):
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.plot(df["epoch"], df[f"train_{metric}"], color=TRAIN_COLOR, label="train")
     ax.plot(df["epoch"], df[f"val_{metric}"], color=VAL_COLOR, label="val")
+    ## si train usaba otra loss (pesos/focal), val evaluada tambien con esa loss
+    if metric == "loss" and "val_train_loss" in df.columns:
+        ax.plot(df["epoch"], df["val_train_loss"], color=VAL_COLOR, linestyle=":",
+                label="val (loss de train)")
     ax.axvline(best, color="#888888", linestyle="--", linewidth=1,
                label=f"mejor época ({best})")
     ax.set_title(f"{metric}: train vs val")
