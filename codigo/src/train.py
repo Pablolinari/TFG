@@ -1,14 +1,5 @@
 """
-Entrenamiento base (sin aprendizaje continuo) sobre un dataset medico.
-
-Estrategia de balanceo (--balance), solo se aplica una a la vez:
-  none     cross entropy normal
-  loss     cross entropy con pesos (N / (K * n_c)) ** power
-  sampler  WeightedRandomSampler con pesos 1 / n_c ** power, loss sin pesos
-  focal    focal loss (gamma = --gamma) con pesos de clase (N / (K * n_c)) ** power
-           (--power 0 para focal loss sin pesos)
---power 1.0 = frecuencia inversa, 0.5 = raiz cuadrada (mas suave)
-"""
+Entrenamiento base """
 
 from datetime import datetime
 import json

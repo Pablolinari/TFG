@@ -1,14 +1,6 @@
 """
 Gráficos de los resultados que genera train.py (y trainall.py).
 
-Cada ejecución deja en results/runs/<run>/:
-  - history.csv        -> una fila por época con train_* y val_*
-  - test_metrics.json  -> métricas de test del mejor modelo + matriz de confusión
-
-Cada función recibe el fichero que necesita y guarda el png en
-<carpeta del fichero>/plots/. También devuelve la figura por si se usa
-en un notebook.
-
 Uso desde terminal (hace todos los gráficos de una ejecución):
     uv run src/plots.py results/runs/<run>
 """
