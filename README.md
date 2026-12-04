@@ -1,8 +1,7 @@
-# TFG sobre aprendizaje continuo en datasets de mágenes médicas desbalanceados
+# TFG sobre aprendizaje continuo en datasets de Imágenes médicas desbalanceados
 ## posibles datasets: 
 - Lesiones de piel HAMMM10000 :https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/DBW86T 
 - Enfermedades ojos ODIR5K : https://www.kaggle.com/datasets/andrewmvd/ocular-disease-recognition-odir5k
-## Cosas que hacer : 
 
 ### Informática
 
@@ -13,7 +12,7 @@
 [x] Seleccionar modelos (Efficient Net, resnet)
 [x] Configurar todo para ejecutar
 [x] Probar Modelos en casos base 
-[ ] Ver como calcular distanci inter clase (importa lo que identifica el modelo , no el humano)
+[ ] Ver como calcular distancia inter clase (importa lo que identifica el modelo)
 [] Establecer métricas de similaridad entre los modelos.
 [ ] Hacer pruebas y comparar con aprendizaje continuo
 [ ]Hacer Memoria
